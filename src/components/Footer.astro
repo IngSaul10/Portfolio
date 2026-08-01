@@ -1,0 +1,90 @@
+---
+import { getLangFromUrl, useTranslations } from "../i18n/ui";
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+---
+
+<footer class="footer">
+  <div class="container footer__container">
+    <div class="footer__brand">
+      <a href="#" class="footer__logo">Saúl Mercado</a>
+      <small class="footer__copyright">&copy; {new Date().getFullYear()} Saúl Mercado. All rights reserved.</small>
+    </div>
+    
+    <ul class="footer__links">
+        <li><a href="#">{t("app.components.footer.item1")}</a></li>
+        <li><a href="#experience">{t("app.components.footer.item2")}</a></li>
+        <li><a href="#services">{t("app.components.footer.item3")}</a></li>
+        <li><a href="#contact">{t("app.components.footer.item4")}</a></li>
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    background-color: var(--color-bg);
+    padding: 3rem 0;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .footer__container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 2rem;
+  }
+
+  .footer__brand {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .footer__logo {
+    font-family: var(--font-serif);
+    font-size: 1.5rem;
+    font-weight: 500;
+    color: var(--color-text);
+  }
+
+  .footer__copyright {
+    font-family: var(--font-sans);
+    font-size: 0.85rem;
+    color: var(--color-text-light);
+    font-weight: 300;
+  }
+
+  .footer__links {
+    display: flex;
+    gap: 2rem;
+  }
+
+  .footer__links a {
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+    color: var(--color-text-light);
+    transition: color 0.3s ease;
+  }
+
+  .footer__links a:hover {
+    color: var(--color-primary);
+  }
+
+  /* *************************** MEDIA QUERIES *************** */
+  @media screen and (max-width: 600px) {
+    .footer__container {
+      flex-direction: column;
+      text-align: center;
+      gap: 1.5rem;
+    }
+
+    .footer__links {
+      flex-direction: row;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1rem;
+    }
+  }
+</style>

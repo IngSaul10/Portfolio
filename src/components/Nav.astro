@@ -1,0 +1,511 @@
+---
+import { getLangFromUrl, useTranslations } from '../i18n/ui';
+import { Icon } from 'astro-icon/components';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+
+// For language toggles, we construct the alternate paths
+// Since it's a single page portfolio, the paths are just the lang roots
+const enUrl = '/';
+const esUrl = '/es-CO';
+---
+
+<div>
+  <!-- DESKTOP NAV (Hidden on Mobile) -->
+  <nav id="navbar" class="desktop-nav">
+    <a href="#" class="nav-link active" data-target="#">
+      <Icon name="ant-design:home-outlined" />
+    </a>
+    <a href="#experience" class="nav-link" data-target="#experience">
+      <Icon name="bi:book" />
+    </a>
+    <a href="#services" class="nav-link" data-target="#services">
+      <Icon name="ri:service-line" />
+    </a>
+    <a href="#contact" class="nav-link" data-target="#contact">
+      <Icon name="bi:chat-square-text" />
+    </a>
+
+    <button id="themeToggleBtnDesktop" class="theme-button" aria-label="Toggle theme">
+      <Icon name="feather:sun" class="icon-sun" />
+      <Icon name="feather:moon" class="icon-moon" />
+    </button>
+    <div class="menu desktop-lang">
+      <button class="menu-button lang-text-btn" id="langToggleBtn">
+        {lang === 'es-CO' ? <Icon name="circle-flags:es" class="flag-icon" /> : <Icon name="circle-flags:us" class="flag-icon" />}
+      </button>
+      
+      <div class="dropdown hidden" id="langDropdown">
+        <a href={enUrl} class="option-button"><Icon name="circle-flags:us" class="flag-icon" /> <span class="lang-label">EN</span></a>
+        <a href={esUrl} class="option-button"><Icon name="circle-flags:es" class="flag-icon" /> <span class="lang-label">ES</span></a>
+      </div>
+    </div>
+  </nav>
+
+
+  <!-- MOBILE NAV TOGGLE -->
+  <button id="mobileMenuToggle" class="mobile-menu-toggle" aria-label="Open menu">
+    <Icon name="feather:menu" />
+  </button>
+
+  <!-- MOBILE FULLSCREEN MENU -->
+  <div id="mobileMenu" class="mobile-menu-overlay">
+    <div class="mobile-menu-header">
+      <button id="mobileMenuClose" class="mobile-menu-close" aria-label="Close menu">
+        <Icon name="feather:x" /> Close
+      </button>
+    </div>
+    
+    <div class="mobile-menu-content">
+      <a href="#" class="mobile-nav-link" data-target="#">
+        <span class="mobile-nav-text">Home</span>
+        <span class="mobile-nav-sub">You're here</span>
+      </a>
+      <a href="#experience" class="mobile-nav-link" data-target="#experience">
+        <span class="mobile-nav-text">About me</span>
+      </a>
+      <a href="#portfolio" class="mobile-nav-link" data-target="#portfolio">
+        <span class="mobile-nav-text">Projects</span>
+      </a>
+      <a href="#contact" class="mobile-nav-link" data-target="#contact">
+        <span class="mobile-nav-text">Contact me</span>
+      </a>
+      
+      <button id="themeToggleBtnMobile" class="mobile-theme-btn">
+        <span class="mobile-nav-text">Theme</span>
+        <span class="mobile-nav-sub mobile-theme-status">Current: Light</span>
+      </button>
+      
+      <!-- Language Toggle for Mobile -->
+      <div class="mobile-lang-options">
+        <a href={enUrl} class={`mobile-lang-btn ${lang === 'en-US' ? 'active' : ''}`}>
+          <Icon name="circle-flags:us" class="flag-icon" /> EN
+        </a>
+        <a href={esUrl} class={`mobile-lang-btn ${lang === 'es-CO' ? 'active' : ''}`}>
+          <Icon name="circle-flags:es" class="flag-icon" /> ES
+        </a>
+      </div>
+    </div>
+
+    <div class="mobile-menu-footer">
+      <div class="contact__socials mobile-socials">
+        <a href='mailto:ingsaulmercado@gmail.com' aria-label="Email" class="btn-circle-small"><Icon name="feather:mail"/></a>
+        <a href='https://www.linkedin.com/in/sa%C3%BAl-mercado-a710bb1b0/' target='_blank' aria-label="LinkedIn" class="btn-circle-small"><Icon name="feather:linkedin"/></a>
+        <a href='https://github.com/IngSaul10' target='_blank' aria-label="GitHub" class="btn-circle-small"><Icon name="feather:github"/></a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // --- Scroll Active Logic ---
+  const navLinks = document.querySelectorAll('.nav-link');
+  const mobileNavLinks = document.querySelectorAll('.mobile-nav-link');
+  
+  window.addEventListener('scroll', () => {
+    let current = '';
+    const sections = document.querySelectorAll('section');
+    
+    sections.forEach(section => {
+      const sectionTop = section.offsetTop;
+      const sectionHeight = section.clientHeight;
+      if (scrollY >= (sectionTop - sectionHeight / 3)) {
+        current = '#' + section.getAttribute('id');
+      }
+    });
+
+    if (scrollY < 100) {
+      current = '#';
+    }
+
+    navLinks.forEach(link => {
+      link.classList.remove('active');
+      if (link.getAttribute('data-target') === current) {
+        link.classList.add('active');
+      }
+    });
+    
+    mobileNavLinks.forEach(link => {
+      const sub = link.querySelector('.mobile-nav-sub');
+      if (link.getAttribute('data-target') === current) {
+        if (!sub) {
+          const newSub = document.createElement('span');
+          newSub.className = 'mobile-nav-sub';
+          newSub.textContent = "You're here";
+          link.appendChild(newSub);
+        }
+      } else {
+        if (sub && sub.textContent === "You're here") {
+          sub.remove();
+        }
+      }
+    });
+  });
+
+  // --- Desktop Language Dropdown ---
+  const langToggleBtn = document.getElementById('langToggleBtn');
+  const langDropdown = document.getElementById('langDropdown');
+
+  if (langToggleBtn && langDropdown) {
+    langToggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      langDropdown.classList.toggle('hidden');
+    });
+
+    document.addEventListener('click', () => {
+      if (!langDropdown.classList.contains('hidden')) {
+        langDropdown.classList.add('hidden');
+      }
+    });
+  }
+
+  // --- Theme Toggle Logic ---
+  const toggleTheme = () => {
+    const currentTheme = document.documentElement.getAttribute('data-theme');
+    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', newTheme);
+    localStorage.setItem('theme', newTheme);
+    updateMobileThemeStatus(newTheme);
+  };
+
+  const updateMobileThemeStatus = (theme: string) => {
+    const statusEl = document.querySelector('.mobile-theme-status');
+    if (statusEl) {
+      statusEl.textContent = `Current: ${theme.charAt(0).toUpperCase() + theme.slice(1)}`;
+    }
+  };
+
+  document.getElementById('themeToggleBtnDesktop')?.addEventListener('click', toggleTheme);
+  document.getElementById('themeToggleBtnMobile')?.addEventListener('click', toggleTheme);
+  
+  // Set initial status
+  const initialTheme = document.documentElement.getAttribute('data-theme') || 'light';
+  updateMobileThemeStatus(initialTheme);
+
+  // --- Mobile Menu Toggle ---
+  const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+  const mobileMenuClose = document.getElementById('mobileMenuClose');
+  const mobileMenu = document.getElementById('mobileMenu');
+  
+  const openMenu = () => {
+    mobileMenu?.classList.add('active');
+    document.body.style.overflow = 'hidden'; // Prevent scrolling
+  };
+  
+  const closeMenu = () => {
+    mobileMenu?.classList.remove('active');
+    document.body.style.overflow = '';
+  };
+
+  mobileMenuToggle?.addEventListener('click', openMenu);
+  mobileMenuClose?.addEventListener('click', closeMenu);
+  
+  // Close menu when a link is clicked
+  mobileNavLinks.forEach(link => {
+    link.addEventListener('click', closeMenu);
+  });
+
+</script>
+
+<style>
+/* ================= DESKTOP NAV ================= */
+.desktop-nav {
+    background: var(--glass-bg);
+    width: max-content;
+    display: block;
+    padding: 0.7rem 1.7rem;
+    z-index: 100;
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 2rem;
+    display: flex;
+    gap: 0.8rem;
+    border-radius: 3rem;
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+}
+
+.desktop-nav a{
+    background: transparent;
+    padding: 0.9rem;
+    border-radius: 50%;
+    display: flex;
+    color: var(--color-light);
+    font-size: 1.1rem;
+}
+
+.desktop-nav a:hover{
+    background: rgba(0,0,0, 0.4);
+}
+
+.desktop-lang {
+    background: transparent;
+    border-radius: 50%;
+    display: flex;
+    color: var(--color-light);
+    font-size: 1.1rem;
+    position: relative;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+  
+.lang-text-btn {
+    background: transparent;
+    border: none;
+    color: var(--color-light);
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 0.9rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    transition: var(--transition);
+}
+
+.lang-text-btn:hover {
+    background: rgba(0,0,0, 0.4);
+}
+
+.flag-icon {
+    font-size: 1.5rem; /* This controls SVG size in astro-icon */
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.dropdown {
+    position: absolute;
+    top: -5.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    padding: 0.5rem;
+    border-radius: 1rem;
+    box-shadow: var(--glass-shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s ease;
+}
+
+.dropdown.hidden {
+    display: flex !important;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(-50%) translateY(10px);
+    pointer-events: none;
+}
+  
+.option-button {
+    background: transparent;
+    border: none;
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    border-radius: 0.5rem;
+    padding: 0.5rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: var(--transition);
+    text-decoration: none;
+}
+  
+.option-button:hover {
+    background: var(--color-primary);
+    color: var(--color-bg);
+}
+
+.theme-button {
+    background: transparent;
+    border: none;
+    color: var(--color-light);
+    font-size: 1.1rem;
+    cursor: pointer;
+    padding: 0.9rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.theme-button:hover {
+    background: rgba(0,0,0, 0.4);
+}
+
+:global([data-theme="light"]) .icon-sun {
+    display: none;
+}
+
+:global([data-theme="dark"]) .icon-moon {
+    display: none;
+}
+
+/* ================= MOBILE NAV ================= */
+.mobile-menu-toggle {
+    display: none;
+    position: fixed;
+    top: 2rem;
+    right: 2rem;
+    z-index: 100;
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    color: var(--color-text);
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    cursor: pointer;
+    box-shadow: var(--glass-shadow);
+}
+
+.mobile-menu-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: #000000;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    transform: translateY(-100%);
+    transition: transform 0.6s cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+.mobile-menu-overlay.active {
+    transform: translateY(0);
+}
+
+.mobile-menu-header {
+    display: flex;
+    justify-content: flex-end;
+    padding: 2rem;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.mobile-menu-close {
+    background: transparent;
+    border: none;
+    color: #ffffff;
+    font-family: var(--font-sans);
+    font-size: 1.2rem;
+    font-weight: 300;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+}
+
+.mobile-menu-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    overflow-y: auto;
+}
+
+.mobile-nav-link, .mobile-theme-btn {
+    padding: 2.5rem 2rem;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    text-decoration: none;
+    background: transparent;
+    border-left: none;
+    border-right: none;
+    border-top: none;
+    width: 100%;
+    text-align: left;
+    cursor: pointer;
+}
+
+.mobile-nav-text {
+    font-family: var(--font-serif);
+    font-size: clamp(3rem, 10vw, 4.5rem);
+    color: #ffffff;
+    font-weight: 400;
+    line-height: 0.9;
+    letter-spacing: -1px;
+}
+
+.mobile-nav-sub {
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+    color: rgba(255,255,255,0.5);
+    font-weight: 300;
+}
+
+.mobile-lang-options {
+    padding: 2rem;
+    display: flex;
+    gap: 2rem;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.mobile-lang-btn {
+    font-family: var(--font-sans);
+    font-size: 1.2rem;
+    color: rgba(255,255,255,0.5);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+}
+
+.mobile-lang-btn.active {
+    color: #ffffff;
+    font-weight: 500;
+}
+
+.mobile-menu-footer {
+    padding: 2rem;
+    background-color: #000000;
+}
+
+.mobile-socials {
+    margin-top: 0;
+}
+
+.mobile-socials .btn-circle-small {
+    border-color: rgba(255,255,255,0.2);
+    color: #ffffff;
+}
+
+.mobile-socials .btn-circle-small:hover {
+    background: #ffffff;
+    color: #000000;
+}
+
+/* ================= MEDIA QUERIES ================= */
+@media screen and (max-width: 1024px) {
+    .desktop-nav {
+        display: none;
+    }
+    
+    .mobile-menu-toggle {
+        display: flex;
+    }
+}
+</style>

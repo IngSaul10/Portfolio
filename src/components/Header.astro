@@ -1,0 +1,191 @@
+---
+import { getLangFromUrl, useTranslations } from "../i18n/ui";
+import { Icon } from "astro-icon/components";
+import HeaderSocials from "./HeaderSocials.astro";
+import CTA from "./CTA.astro";
+
+import HeroCharacter from "./HeroCharacter.astro";
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+---
+
+<header id="#">
+    <div class="container header__container">
+        <div class="header__content">
+            <h1 class="header__title">
+                {t("app.components.header.title2").split(" ")[0]}<br />
+                <i
+                    >{
+                        t("app.components.header.title2")
+                            .split(" ")
+                            .slice(1)
+                            .join(" ")
+                    }</i
+                >
+            </h1>
+            <h2 class="header__subtitle">
+                {t("app.components.header.title3")}
+            </h2>
+
+            <div class="header__actions">
+                <HeaderSocials />
+                <CTA t={t} lang={lang} />
+            </div>
+
+            <a
+                href="#portfolio"
+                class="scroll__down-btn"
+                aria-label="Scroll down"
+            >
+                <Icon name="feather:arrow-down" class="scroll-icon" />
+            </a>
+        </div>
+    </div>
+
+    <div class="header__video-wrapper">
+        <HeroCharacter />
+    </div>
+</header>
+
+<style>
+    header {
+        height: 100vh;
+        min-height: 800px;
+        display: flex;
+        align-items: center;
+        position: relative;
+        padding-top: 5rem;
+        overflow: hidden;
+    }
+
+    .header__container {
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 4rem;
+        width: var(--container-width-lg);
+    }
+
+    .header__content {
+        max-width: 800px;
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+        flex: 1;
+        position: relative;
+        z-index: 1;
+    }
+
+    .header__video-wrapper {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    /* DESKTOP SPLIT LAYOUT */
+    @media screen and (min-width: 1024px) {
+        .header__container {
+            display: flex;
+        }
+
+        .header__content {
+            max-width: 800px;
+            padding-right: 0;
+        }
+    }
+
+    .header__title {
+        font-family: var(--font-serif);
+        font-size: clamp(4rem, 8vw, 8rem);
+        line-height: 0.9;
+        font-weight: 400;
+        color: var(--color-text);
+        margin-bottom: 1rem;
+        letter-spacing: -2px;
+    }
+
+    .header__title i {
+        font-family: var(--font-serif);
+        font-style: italic;
+        font-weight: 500;
+    }
+
+    .header__subtitle {
+        font-family: var(--font-sans);
+        font-size: clamp(1.2rem, 2vw, 1.8rem);
+        font-weight: 300;
+        color: var(--color-text-light);
+        max-width: 600px;
+        line-height: 1.4;
+        margin-bottom: 2rem;
+        font-family: var(--font-sans);
+    }
+
+    .header__actions {
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+        flex-wrap: wrap;
+        margin-bottom: 4rem;
+    }
+
+    .scroll__down-btn {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        border: 1px solid var(--color-border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--color-text);
+        transition: var(--transition);
+        margin-top: 2rem;
+    }
+
+    .scroll__down-btn:hover {
+        background: var(--color-text);
+        color: var(--color-bg);
+        transform: translateY(5px);
+    }
+
+    .scroll-icon {
+        font-size: 2rem;
+    }
+
+    /* RESPONSIVE */
+    @media screen and (max-width: 1024px) {
+        header {
+            min-height: 700px;
+        }
+    }
+
+    @media screen and (max-width: 600px) {
+        header {
+            padding-top: 8rem;
+            height: auto;
+            min-height: 100vh;
+            align-items: flex-start;
+        }
+
+        .header__actions {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1.5rem;
+        }
+
+        .scroll__down-btn {
+            width: 60px;
+            height: 60px;
+        }
+
+        .scroll-icon {
+            font-size: 1.5rem;
+        }
+    }
+</style>
