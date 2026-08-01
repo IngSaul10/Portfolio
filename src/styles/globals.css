@@ -1,0 +1,195 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap');
+
+* {
+ margin: 0;
+ padding: 0;
+ border: 0;
+ outline: 0;
+ box-sizing: border-box;
+ list-style: none;
+ text-decoration: none;
+}
+
+/* Light Theme (Reference Editorial) */
+:root[data-theme="light"] {
+    --color-bg: #f4f4f4;
+    --color-bg-variant: #ffffff;
+    --color-text: #1a1a1a;
+    --color-text-light: #666666;
+    --color-primary: #1a1a1a;
+    --color-primary-variant: rgba(26, 26, 26, 0.1);
+    --color-white: #ffffff;
+    --color-light: #888888;
+    --color-border: #e0e0e0;
+
+    --glass-bg: rgba(255, 255, 255, 0.8);
+    --glass-border: rgba(0, 0, 0, 0.05);
+    --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.05);
+    --hero-overlay: rgba(244, 244, 244, 0.8);
+    --hero-video-opacity: 0.9;
+}
+
+/* Dark Theme (User original colors adapted) */
+:root[data-theme="dark"] {
+    --color-bg: #0f172a;
+    --color-bg-variant: #1e293b;
+    --color-text: #f8fafc;
+    --color-text-light: #cbd5e1;
+    --color-primary: #38bdf8;
+    --color-primary-variant: rgba(56, 189, 248, 0.2);
+    --color-white: #ffffff;
+    --color-light: #94a3b8;
+    --color-border: #334155;
+
+    --glass-bg: rgba(30, 41, 59, 0.7);
+    --glass-border: rgba(255, 255, 255, 0.1);
+    --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    --hero-overlay: rgba(15, 23, 42, 0.8);
+    --hero-video-opacity: 0.35;
+}
+
+:root {
+    --glass-blur: blur(12px);
+    --transition: all 400ms ease;
+
+    --container-width-lg: 85%;
+    --container-width-md: 90%;
+    --container-width-sm: 92%;
+
+    --font-serif: 'Playfair Display', serif;
+    --font-sans: 'Inter', sans-serif;
+}
+
+html{
+    scroll-behavior: smooth;
+}
+
+::-webkit-scrollbar{
+    display: none;
+}
+
+body{
+    font-family: var(--font-sans);
+    background: var(--color-bg);
+    color: var(--color-text);
+    line-height: 1.7;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* ******************** GENERAL STYLES ****************** */
+.container {
+    width: var(--container-width-lg);
+    margin: 0 auto;
+}
+
+h1, h2, h3, h4, h5{
+    font-weight: 500;
+}
+
+section{
+    margin-top: 8rem;
+}
+
+section > h2, section > h5{
+    text-align: left;
+    color: var(--color-text-light);
+}
+
+section > h2{
+    color: var(--color-text);
+    margin-bottom: 3rem;
+    font-family: var(--font-serif);
+    font-size: 2.5rem;
+    font-weight: 500;
+}
+
+.text-light{
+    color: var(--color-text-light);
+}
+
+a {
+    color: var(--color-text);
+    transition: var(--transition);
+}
+
+a:hover{
+    color: var(--color-primary);
+}
+
+.btn {
+    width: max-content;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-text);
+    padding: 0.75rem 1.5rem;
+    border-radius: 2rem;
+    cursor: pointer;
+    border: 1px solid var(--color-text);
+    transition: var(--transition);
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.btn:hover {
+    background: var(--color-text);
+    color: var(--color-bg);
+}
+
+.btn-primary {
+    background: var(--color-primary);
+    color: var(--color-bg);
+    border-color: var(--color-primary);
+}
+
+.btn-primary:hover {
+    background: transparent;
+    color: var(--color-primary);
+}
+
+.btn-circle {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--color-text);
+    color: var(--color-text);
+    background: transparent;
+    font-size: 1.5rem;
+}
+
+.btn-circle:hover {
+    background: var(--color-text);
+    color: var(--color-bg);
+}
+
+img {
+    display: block;
+    width: 100%;
+    object-fit: cover;
+}
+
+/* *************************** MEDIA QUERIES(MEDIUM DEVICES) *************** */
+@media screen and (max-width: 1024px) {
+    .container{
+        width: var(--container-width-md)
+    }
+
+    section {
+        margin-top: 6rem;
+    }
+}
+
+/* *************************** MEDIA QUERIES(SMALL DEVICES) *************** */
+@media screen and (max-width: 600px) {
+    .container{
+        width: var(--container-width-sm)
+    }
+
+    section {
+        margin-top: 2rem;
+    }
+}
