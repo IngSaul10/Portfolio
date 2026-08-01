@@ -1,0 +1,182 @@
+---
+import { getLangFromUrl, useTranslations } from "../i18n/ui";
+import { Icon } from "astro-icon/components";
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+---
+
+<section id="services">
+  <div class="container">
+    <div class="services__header">
+      <h2 class="section__title" set:html={t("app.components.services.h2_title")}></h2>
+    </div>
+
+    <div class="services__list">
+      <div class="service__row">
+        <div class="service__number">01</div>
+        <div class="service__title">{t("app.components.services.article1")}</div>
+        <div class="service__icon"><Icon name="feather:plus" /></div>
+      </div>
+      <div class="service__content">
+        <ul>
+          <li>{t("app.components.services.article1_item1")}</li>
+          <li>{t("app.components.services.article1_item2")}</li>
+          <li>{t("app.components.services.article1_item3")}</li>
+          <li>{t("app.components.services.article1_item4")}</li>
+          <li>{t("app.components.services.article1_item5")}</li>
+        </ul>
+      </div>
+
+      <div class="service__row">
+        <div class="service__number">02</div>
+        <div class="service__title">{t("app.components.services.article2")}</div>
+        <div class="service__icon"><Icon name="feather:plus" /></div>
+      </div>
+      <div class="service__content">
+        <ul>
+          <li>{t("app.components.services.article2_item1")}</li>
+          <li>{t("app.components.services.article2_item2")}</li>
+          <li>{t("app.components.services.article2_item3")}</li>
+          <li>{t("app.components.services.article2_item4")}</li>
+        </ul>
+      </div>
+
+      <div class="service__row">
+        <div class="service__number">03</div>
+        <div class="service__title">{t("app.components.services.article3")}</div>
+        <div class="service__icon"><Icon name="feather:plus" /></div>
+      </div>
+      <div class="service__content">
+        <ul>
+          <li>{t("app.components.services.article3_item1")}</li>
+          <li>{t("app.components.services.article3_item2")}</li>
+          <li>{t("app.components.services.article3_item3")}</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const serviceRows = document.querySelectorAll('.service__row');
+  serviceRows.forEach(row => {
+    row.addEventListener('click', () => {
+      const content = row.nextElementSibling as HTMLElement;
+      const icon = row.querySelector('.service__icon') as HTMLElement;
+      
+      row.classList.toggle('active');
+      
+      if (row.classList.contains('active')) {
+        content.style.maxHeight = content.scrollHeight + "px";
+        content.style.paddingTop = "1rem";
+        content.style.paddingBottom = "2rem";
+        if(icon) icon.style.transform = "rotate(45deg)";
+      } else {
+        content.style.maxHeight = "0px";
+        content.style.paddingTop = "0";
+        content.style.paddingBottom = "0";
+        if(icon) icon.style.transform = "rotate(0)";
+      }
+    });
+  });
+</script>
+
+<style>
+  .services__header {
+    margin-bottom: 4rem;
+  }
+
+  .section__title {
+    font-family: var(--font-serif);
+    font-size: clamp(2rem, 3vw, 3rem);
+    color: var(--color-text);
+    font-weight: 400;
+    line-height: 1.2;
+  }
+  
+  .section__title i {
+    font-style: italic;
+    font-family: var(--font-serif);
+  }
+
+  .services__list {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .service__row {
+    display: flex;
+    align-items: center;
+    padding: 2rem 0;
+    border-bottom: 1px solid var(--color-border);
+    cursor: pointer;
+    transition: var(--transition);
+  }
+
+  .service__row:hover {
+    color: var(--color-primary);
+  }
+
+  .service__number {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    font-weight: 300;
+    width: 10%;
+    color: var(--color-text-light);
+  }
+
+  .service__title {
+    font-family: var(--font-sans);
+    font-size: clamp(1.2rem, 2vw, 1.8rem);
+    font-weight: 400;
+    flex: 1;
+  }
+
+  .service__icon {
+    font-size: 1.5rem;
+    transition: transform 0.3s ease;
+    color: var(--color-text-light);
+  }
+
+  .service__content {
+    max-height: 0;
+    overflow: hidden;
+    transition: all 0.4s ease;
+    padding: 0 0 0 10%;
+    background-color: var(--color-bg-variant);
+  }
+
+  .service__content ul {
+    list-style: none;
+    padding-left: 1rem;
+  }
+
+  .service__content li {
+    position: relative;
+    padding-left: 1.5rem;
+    margin-bottom: 0.8rem;
+    color: var(--color-text-light);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    font-weight: 300;
+  }
+
+  .service__content li::before {
+    content: "—";
+    position: absolute;
+    left: 0;
+    color: var(--color-primary);
+  }
+
+  /* *************************** MEDIA QUERIES *************** */
+  @media screen and (max-width: 600px) {
+    .service__number {
+      width: 15%;
+    }
+    .service__content {
+      padding: 0 0 0 15%;
+    }
+  }
+</style>

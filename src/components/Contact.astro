@@ -1,0 +1,251 @@
+---
+import { getLangFromUrl, useTranslations } from "../i18n/ui";
+import { Icon } from "astro-icon/components";
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+---
+
+<section id="contact" class="contact__section">
+  <div class="container contact__container">
+    
+    <div class="contact__header">
+      <h2 class="section__title" set:html={t("app.components.contact.h2_title")}></h2>
+      <p class="contact__subtitle">{t("app.components.contact.title1")}</p>
+    </div>
+
+    <div class="contact__content">
+      <div class="contact__info">
+        <div class="info__block">
+          <h4>{t("app.components.contact.article1_item1")}</h4>
+          <a href="mailto:ingsaulmercado@gmail.com" class="info__link">ingsaulmercado@gmail.com</a>
+        </div>
+        
+        <div class="info__block">
+          <h4>{t("app.components.contact.article2_item1")}</h4>
+          <a href="https://www.linkedin.com/in/sa%C3%BAl-mercado-a710bb1b0/" target="_blank" class="info__link">Saúl Mercado</a>
+        </div>
+        
+        <div class="info__block">
+          <h4>{t("app.components.contact.article3_item1")}</h4>
+          <a href="https://api.whatsapp.com/send?phone+=573043654831" target="_blank" class="info__link">+57 304 365 4831</a>
+        </div>
+
+        <div class="contact__socials">
+          <a href='mailto:ingsaulmercado@gmail.com' aria-label="Email" class="btn-circle-small"><Icon name="feather:mail"/></a>
+          <a href='https://www.linkedin.com/in/sa%C3%BAl-mercado-a710bb1b0/' target='_blank' aria-label="LinkedIn" class="btn-circle-small"><Icon name="feather:linkedin"/></a>
+          <a href='https://github.com/IngSaul10' target='_blank' aria-label="GitHub" class="btn-circle-small"><Icon name="feather:github"/></a>
+        </div>
+      </div>
+
+      <div class="contact__form-wrapper">
+        <form id="contactForm" class="contact__form">
+          <div class="form__group">
+            <input type="text" name="name" placeholder={t("app.components.contact.formText1")} required />
+          </div>
+          <div class="form__group">
+            <input type="email" name="email" placeholder={t("app.components.contact.formText2")} required />
+          </div>
+          <div class="form__group">
+            <textarea name="message" rows="5" placeholder={t("app.components.contact.formText3")} required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary form__submit">{t("app.components.contact.formButton")}</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const form = document.getElementById("contactForm") as HTMLFormElement;
+
+  if (form) {
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const formData = new FormData(form);
+      const data = {
+        name: formData.get("name"),
+        email: formData.get("email"),
+        message: formData.get("message"),
+      };
+
+      try {
+        const response = await fetch("/api/contact", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(data),
+        });
+
+        const result = await response.json();
+        if (result.success) {
+          console.log("Message sent successfully!");
+        } else {
+          console.log("Failed to send message:", result.error);
+        }
+      } catch (error) {
+        console.error("Error sending message:", error);
+      }
+
+      form.reset();
+    });
+  }
+</script>
+
+<style>
+  .contact__section {
+    padding: 8rem 0;
+    background-color: var(--color-bg-variant);
+    border-top: 1px solid var(--color-border);
+    margin-top: 8rem;
+  }
+
+  .contact__header {
+    margin-bottom: 5rem;
+  }
+
+  .section__title {
+    font-family: var(--font-serif);
+    font-size: clamp(3.5rem, 6vw, 6rem);
+    color: var(--color-text);
+    font-weight: 400;
+    line-height: 1.1;
+    margin-bottom: 1rem;
+    letter-spacing: -1px;
+  }
+  
+  .section__title i {
+    font-style: italic;
+    font-family: var(--font-serif);
+  }
+
+  .contact__subtitle {
+    font-family: var(--font-sans);
+    font-size: 1.2rem;
+    color: var(--color-text-light);
+    font-weight: 300;
+  }
+
+  .contact__content {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 6rem;
+  }
+
+  .contact__info {
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+  }
+
+  .info__block h4 {
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--color-text-light);
+    margin-bottom: 0.5rem;
+  }
+
+  .info__link {
+    font-family: var(--font-sans);
+    font-size: 1.2rem;
+    color: var(--color-text);
+    text-decoration: none;
+    font-weight: 400;
+    transition: color 0.3s ease;
+  }
+
+  .info__link:hover {
+    color: var(--color-primary);
+  }
+
+  .contact__socials {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+
+  .btn-circle-small {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    border: 1px solid var(--color-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-text);
+    transition: var(--transition);
+  }
+
+  .btn-circle-small:hover {
+    background: var(--color-text);
+    color: var(--color-bg);
+  }
+
+  .contact__form {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .form__group input,
+  .form__group textarea {
+    width: 100%;
+    padding: 1.2rem 0;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--color-border);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: 1.2rem;
+    transition: border-color 0.3s ease;
+    resize: none;
+  }
+
+  .form__group input:focus,
+  .form__group textarea:focus {
+    outline: none;
+    border-bottom-color: var(--color-text);
+  }
+
+  .form__group input::placeholder,
+  .form__group textarea::placeholder {
+    color: var(--color-text-light);
+    font-weight: 300;
+  }
+
+  .form__submit {
+    align-self: flex-start;
+    margin-top: 1rem;
+    padding: 1rem 3rem;
+  }
+
+  /* *************************** MEDIA QUERIES *************** */
+  @media screen and (max-width: 1024px) {
+    .contact__content {
+      grid-template-columns: 1fr;
+      gap: 4rem;
+    }
+    
+    .contact__info {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 2rem;
+      justify-content: space-between;
+    }
+
+    .contact__socials {
+      width: 100%;
+      margin-top: 0;
+    }
+  }
+
+  @media screen and (max-width: 600px) {
+    .contact__info {
+      flex-direction: column;
+    }
+  }
+</style>
