@@ -3,9 +3,11 @@ import { defineConfig } from 'astro/config';
 import { passthroughImageService } from 'astro/config';
 import icon from 'astro-icon';
 import vercel from '@astrojs/vercel';
+import sitemap from '@astrojs/sitemap';
 
 // https://astro.build/config
 export default defineConfig({
+  site: 'https://www.saulmercado.dev', // CAMBIA ESTO POR TU DOMINIO REAL SI ES DIFERENTE
   output: 'server',
   adapter: vercel({
     imageService: true,
@@ -20,7 +22,7 @@ export default defineConfig({
       prefixDefaultLocale: false
     }
   },
-  integrations: [icon()]
+  integrations: [icon(), sitemap()]
 });
 
 
