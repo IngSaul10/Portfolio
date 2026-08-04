@@ -10,45 +10,45 @@ const t = useTranslations(lang);
 ---
 
 <header id="#">
-    <!-- ── Globe: absolutely positioned over right half, outside container grid ── -->
-    <!-- Hidden via CSS on screens < 1024px (see media query below) -->
+    {/* Globe: absolutely positioned over right half, outside container grid */}
+    {/* Hidden via CSS on screens < 1024px (see media query below) */}
     <div class="header__sphere-wrapper" aria-hidden="true">
         <HeroTechSphere />
     </div>
 
     <div class="container header__container">
-        <!-- ── Left: textual content ───────────────────────────────────────── -->
+        {/* Left: textual content */}
         <div class="header__content">
 
-            <!-- Availability badge -->
+            {/* Availability badge */}
             <div class="hero__badge" id="hero-badge">
                 <span class="hero__badge-dot" aria-hidden="true"></span>
                 <span class="hero__badge-text">{t("app.components.header.badge")}</span>
             </div>
 
-            <!-- Name / title -->
+            {/* Name / title */}
             <h1 class="header__title">
                 {t("app.components.header.title2").split(" ")[0]}<br />
                 <i>{t("app.components.header.title2").split(" ").slice(1).join(" ")}</i>
             </h1>
 
-            <!-- Role subtitle -->
+            {/* Role subtitle */}
             <h2 class="header__subtitle">
                 {t("app.components.header.title3")}
             </h2>
 
-            <!-- Short description -->
+            {/* Short description */}
             <p class="header__description">
                 {t("app.components.header.paragraph")}
             </p>
 
-            <!-- Social icons + CTAs -->
+            {/* Social icons + CTAs */}
             <div class="header__actions">
                 <HeaderSocials />
                 <CTA t={t} lang={lang} />
             </div>
 
-            <!-- Scroll indicator -->
+            {/* Scroll indicator */}
             <a href="#experience" class="scroll__down-btn" aria-label="Scroll down">
                 <Icon name="feather:arrow-down" class="scroll-icon" />
             </a>

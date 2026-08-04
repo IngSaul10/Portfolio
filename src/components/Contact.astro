@@ -53,15 +53,15 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
             <textarea name="message" rows="5" placeholder={t("app.components.contact.formText3")} required></textarea>
           </div>
           
-          <!-- Honeypot field (hidden) -->
+          {/* Honeypot field (hidden) */}
           <div style="display:none;" aria-hidden="true">
             <input type="text" name="b_name" tabindex="-1" autocomplete="off" />
           </div>
 
-          <!-- Cloudflare Turnstile -->
+          {/* Cloudflare Turnstile */}
           <div class="cf-turnstile" data-sitekey={turnstileSiteKey} data-theme="light"></div>
 
-          <!-- UI Feedback Message -->
+          {/* UI Feedback Message */}
           <div id="formMessage" class="form__message hidden"></div>
 
           <button type="submit" id="submitBtn" class="btn btn-primary form__submit">
