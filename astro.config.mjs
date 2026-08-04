@@ -7,7 +7,7 @@ import sitemap from '@astrojs/sitemap';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://www.saulmercado.dev', // CAMBIA ESTO POR TU DOMINIO REAL SI ES DIFERENTE
+  site: 'https://www.saulmercado.dev',
   output: 'server',
   adapter: vercel({
     imageService: true,

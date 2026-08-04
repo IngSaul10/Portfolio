@@ -58,6 +58,7 @@ export const POST: APIRoute = async ({ request }) => {
       service_id: import.meta.env.EMAILJS_SERVICE_ID,
       template_id: import.meta.env.EMAILJS_TEMPLATE_ID,
       user_id: import.meta.env.EMAILJS_PUBLIC_KEY,
+      accessToken: import.meta.env.EMAILJS_PRIVATE_KEY,
       template_params: {
         name,
         email,
