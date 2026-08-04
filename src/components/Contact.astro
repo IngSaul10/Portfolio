@@ -4,7 +4,10 @@ import { Icon } from "astro-icon/components";
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
+const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
 ---
+
+<script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 
 <section id="contact" class="contact__section">
   <div class="container contact__container">
@@ -49,7 +52,22 @@ const t = useTranslations(lang);
           <div class="form__group">
             <textarea name="message" rows="5" placeholder={t("app.components.contact.formText3")} required></textarea>
           </div>
-          <button type="submit" class="btn btn-primary form__submit">{t("app.components.contact.formButton")}</button>
+          
+          <!-- Honeypot field (hidden) -->
+          <div style="display:none;" aria-hidden="true">
+            <input type="text" name="b_name" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <!-- Cloudflare Turnstile -->
+          <div class="cf-turnstile" data-sitekey={turnstileSiteKey} data-theme="light"></div>
+
+          <!-- UI Feedback Message -->
+          <div id="formMessage" class="form__message hidden"></div>
+
+          <button type="submit" id="submitBtn" class="btn btn-primary form__submit">
+            <span class="btn-text">{t("app.components.contact.formButton")}</span>
+            <span class="btn-loader hidden">Enviando...</span>
+          </button>
         </form>
       </div>
     </div>
@@ -58,6 +76,37 @@ const t = useTranslations(lang);
 
 <script>
   const form = document.getElementById("contactForm") as HTMLFormElement;
+  const submitBtn = document.getElementById("submitBtn") as HTMLButtonElement;
+  const btnText = submitBtn?.querySelector(".btn-text");
+  const btnLoader = submitBtn?.querySelector(".btn-loader");
+  const formMessage = document.getElementById("formMessage");
+
+  const showMessage = (msg: string, isError: boolean) => {
+    if (!formMessage) return;
+    formMessage.textContent = msg;
+    formMessage.className = `form__message ${isError ? 'error' : 'success'}`;
+    if (!isError) {
+      setTimeout(() => {
+        formMessage.className = 'form__message hidden';
+      }, 5000);
+    }
+  };
+
+  const setLoading = (loading: boolean) => {
+    if (!submitBtn || !btnText || !btnLoader) return;
+    submitBtn.disabled = loading;
+    if (loading) {
+      btnText.classList.add("hidden");
+      btnLoader.classList.remove("hidden");
+      submitBtn.style.opacity = "0.7";
+      submitBtn.style.cursor = "not-allowed";
+    } else {
+      btnText.classList.remove("hidden");
+      btnLoader.classList.add("hidden");
+      submitBtn.style.opacity = "1";
+      submitBtn.style.cursor = "pointer";
+    }
+  };
 
   if (form) {
     form.addEventListener("submit", async (e) => {
@@ -68,7 +117,12 @@ const t = useTranslations(lang);
         name: formData.get("name"),
         email: formData.get("email"),
         message: formData.get("message"),
+        b_name: formData.get("b_name"),
+        'cf-turnstile-response': formData.get('cf-turnstile-response')
       };
+
+      setLoading(true);
+      if (formMessage) formMessage.className = 'form__message hidden';
 
       try {
         const response = await fetch("/api/contact", {
@@ -80,16 +134,21 @@ const t = useTranslations(lang);
         });
 
         const result = await response.json();
-        if (result.success) {
-          console.log("Message sent successfully!");
+        if (response.ok && result.success) {
+          showMessage(document.documentElement.lang === 'es-CO' ? "¡Mensaje enviado con éxito! Te contactaremos pronto." : "Message sent successfully! We will contact you soon.", false);
+          form.reset();
+          if ((window as any).turnstile) {
+            (window as any).turnstile.reset();
+          }
         } else {
-          console.log("Failed to send message:", result.error);
+          showMessage(result.error || (document.documentElement.lang === 'es-CO' ? "Hubo un error al enviar el mensaje. Intenta de nuevo." : "There was an error sending the message. Please try again."), true);
         }
       } catch (error) {
         console.error("Error sending message:", error);
+        showMessage(document.documentElement.lang === 'es-CO' ? "Hubo un error de conexión. Intenta de nuevo." : "Connection error. Please try again.", true);
+      } finally {
+        setLoading(false);
       }
-
-      form.reset();
     });
   }
 </script>
@@ -247,5 +306,25 @@ const t = useTranslations(lang);
     .contact__info {
       flex-direction: column;
     }
+  }
+
+  .form__message {
+    padding: 1rem;
+    border-radius: 0.5rem;
+    font-family: var(--font-sans);
+    font-size: 0.95rem;
+  }
+  .form__message.success {
+    background-color: rgba(46, 213, 115, 0.1);
+    color: #2ed573;
+    border: 1px solid rgba(46, 213, 115, 0.2);
+  }
+  .form__message.error {
+    background-color: rgba(255, 71, 87, 0.1);
+    color: #ff4757;
+    border: 1px solid rgba(255, 71, 87, 0.2);
+  }
+  .hidden {
+    display: none !important;
   }
 </style>
