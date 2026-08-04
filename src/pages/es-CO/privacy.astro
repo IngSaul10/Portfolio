@@ -1,0 +1,32 @@
+---
+import LegalLayout from '../../layouts/LegalLayout.astro';
+import { getLangFromUrl, useTranslations } from '../../i18n/ui';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+---
+
+<LegalLayout title={t("app.pages.legal.privacy")}>
+  <p><strong>Fecha de Vigencia:</strong> 1 de Enero de 2026</p>
+  
+  <p>Bienvenido a nuestra Política de Privacidad. Su privacidad es de vital importancia para nosotros. Este documento describe los tipos de información personal que recibe y recopila nuestro sitio web y cómo se utiliza.</p>
+  
+  <h2>1. Información que recopilamos</h2>
+  <p>Solo recopilamos información sobre usted si tenemos una razón para hacerlo, por ejemplo, para proporcionar nuestros servicios, comunicarnos con usted o mejorar nuestros servicios. Recopilamos información de las siguientes maneras:</p>
+  <ul>
+    <li><strong>Información que usted nos proporciona directamente:</strong> Por ejemplo, cuando completa un formulario de contacto o se suscribe a nuestro boletín informativo.</li>
+    <li><strong>Información que recopilamos automáticamente:</strong> Podemos registrar información sobre su acceso y uso de nuestro sitio utilizando tecnologías como las cookies.</li>
+  </ul>
+
+  <h2>2. Cómo utilizamos la información</h2>
+  <p>Utilizamos la información que recopilamos para operar nuestro sitio web, comunicarnos con usted y personalizar su experiencia. No vendemos su información personal a terceros.</p>
+
+  <h2>3. Seguridad</h2>
+  <p>La seguridad de su información personal es importante para nosotros, pero recuerde que ningún método de transmisión a través de Internet, o método de almacenamiento electrónico, es 100% seguro. Si bien nos esforzamos por utilizar medios comercialmente aceptables para proteger su información personal, no podemos garantizar su seguridad absoluta.</p>
+
+  <h2>4. Cambios a esta Política</h2>
+  <p>Aunque es probable que la mayoría de los cambios sean menores, podemos cambiar nuestra Política de Privacidad de vez en cuando, y a nuestra entera discreción. Animamos a los visitantes a consultar con frecuencia esta página para ver si hay cambios en la Política de Privacidad.</p>
+
+  <h2>5. Contáctenos</h2>
+  <p>Si tiene alguna pregunta sobre esta Política de Privacidad, contáctenos en ingsaulmercado@gmail.com.</p>
+</LegalLayout>

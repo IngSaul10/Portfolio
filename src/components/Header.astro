@@ -3,52 +3,61 @@ import { getLangFromUrl, useTranslations } from "../i18n/ui";
 import { Icon } from "astro-icon/components";
 import HeaderSocials from "./HeaderSocials.astro";
 import CTA from "./CTA.astro";
-
-import HeroCharacter from "./HeroCharacter.astro";
+import HeroTechSphere from "./HeroTechSphere.astro";
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 ---
 
 <header id="#">
+    <!-- ── Globe: absolutely positioned over right half, outside container grid ── -->
+    <!-- Hidden via CSS on screens < 1024px (see media query below) -->
+    <div class="header__sphere-wrapper" aria-hidden="true">
+        <HeroTechSphere />
+    </div>
+
     <div class="container header__container">
+        <!-- ── Left: textual content ───────────────────────────────────────── -->
         <div class="header__content">
+
+            <!-- Availability badge -->
+            <div class="hero__badge" id="hero-badge">
+                <span class="hero__badge-dot" aria-hidden="true"></span>
+                <span class="hero__badge-text">{t("app.components.header.badge")}</span>
+            </div>
+
+            <!-- Name / title -->
             <h1 class="header__title">
                 {t("app.components.header.title2").split(" ")[0]}<br />
-                <i
-                    >{
-                        t("app.components.header.title2")
-                            .split(" ")
-                            .slice(1)
-                            .join(" ")
-                    }</i
-                >
+                <i>{t("app.components.header.title2").split(" ").slice(1).join(" ")}</i>
             </h1>
+
+            <!-- Role subtitle -->
             <h2 class="header__subtitle">
                 {t("app.components.header.title3")}
             </h2>
 
+            <!-- Short description -->
+            <p class="header__description">
+                {t("app.components.header.paragraph")}
+            </p>
+
+            <!-- Social icons + CTAs -->
             <div class="header__actions">
                 <HeaderSocials />
                 <CTA t={t} lang={lang} />
             </div>
 
-            <a
-                href="#portfolio"
-                class="scroll__down-btn"
-                aria-label="Scroll down"
-            >
+            <!-- Scroll indicator -->
+            <a href="#experience" class="scroll__down-btn" aria-label="Scroll down">
                 <Icon name="feather:arrow-down" class="scroll-icon" />
             </a>
         </div>
     </div>
-
-    <div class="header__video-wrapper">
-        <HeroCharacter />
-    </div>
 </header>
 
 <style>
+    /* ─── Header shell ───────────────────────────────────────────────────────── */
     header {
         height: 100vh;
         min-height: 800px;
@@ -56,88 +65,158 @@ const t = useTranslations(lang);
         align-items: center;
         position: relative;
         padding-top: 5rem;
+        /* overflow hidden only on Y to prevent vertical page extension */
         overflow: hidden;
+
+        background: var(--color-bg);
+        background-image:
+            radial-gradient(
+                ellipse 55% 70% at 75% 50%,
+                var(--hero-sphere-glow) 0%,
+                transparent 70%
+            );
     }
 
+    /* ─── Layout: single-column — text fills left half, sphere is absolute ────── */
     .header__container {
         height: 100%;
-        display: flex;
+        display: grid;
+        /* Text occupies roughly the left half of the container max-width.
+           The sphere fills the entire right half of the viewport independently. */
+        grid-template-columns: 1fr;
         align-items: center;
-        justify-content: flex-start;
-        gap: 4rem;
         width: var(--container-width-lg);
     }
 
+    /* ─── Left column ────────────────────────────────────────────────────────── */
     .header__content {
-        max-width: 800px;
         display: flex;
         flex-direction: column;
         gap: 1.5rem;
-        flex: 1;
         position: relative;
-        z-index: 1;
+        z-index: 2; /* above sphere */
+        /* Constrain text to ~50% viewport so sphere has room to breathe */
+        max-width: 52vw;
     }
 
-    .header__video-wrapper {
+    /* ─── Sphere: absolutely positioned over the right half of the viewport ──── */
+    /* Breaking out of the container grid removes the max-width restriction       */
+    .header__sphere-wrapper {
+        /* Fill the entire right half of the screen */
         position: absolute;
         top: 0;
-        left: 0;
-        width: 100%;
+        right: 0;
+        /* 50% of viewport width — left side is for the text */
+        width: 55vw;
         height: 100%;
+        z-index: 1;
+        /* No overflow clipping — the globe and badges extend freely */
         pointer-events: none;
-        z-index: 0;
     }
 
-    /* DESKTOP SPLIT LAYOUT */
-    @media screen and (min-width: 1024px) {
-        .header__container {
-            display: flex;
-        }
-
-        .header__content {
-            max-width: 800px;
-            padding-right: 0;
-        }
+    /* ─── Availability badge ─────────────────────────────────────────────────── */
+    .hero__badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        padding: 0.4rem 1rem;
+        border-radius: 9999px;
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        backdrop-filter: var(--glass-blur);
+        -webkit-backdrop-filter: var(--glass-blur);
+        width: max-content;
     }
 
+    .hero__badge-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #22c55e; /* green-500 — semantically correct for "available" */
+        box-shadow: 0 0 6px rgba(34, 197, 94, 0.7);
+        animation: pulse-dot 2.4s ease-in-out infinite;
+        flex-shrink: 0;
+    }
+
+    @keyframes pulse-dot {
+        0%, 100% { opacity: 1;   transform: scale(1); }
+        50%       { opacity: 0.6; transform: scale(1.25); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .hero__badge-dot { animation: none; }
+    }
+
+    .hero__badge-text {
+        font-family: var(--font-sans);
+        font-size: 0.78rem;
+        font-weight: 500;
+        color: var(--color-text-light);
+        letter-spacing: 0.02em;
+    }
+
+    /* ─── Title ──────────────────────────────────────────────────────────────── */
     .header__title {
         font-family: var(--font-serif);
-        font-size: clamp(4rem, 8vw, 8rem);
-        line-height: 0.9;
+        font-size: clamp(4rem, 7vw, 7.5rem);
+        line-height: 0.92;
         font-weight: 400;
         color: var(--color-text);
-        margin-bottom: 1rem;
         letter-spacing: -2px;
     }
 
+    /* Italic part gets a gradient (indigo → violet) in dark theme */
     .header__title i {
         font-family: var(--font-serif);
         font-style: italic;
         font-weight: 500;
+        background: var(--hero-title-gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
     }
 
+    /* In light theme, the user requested 'Mercado' to remain solid black like 'Saul' */
+    :global([data-theme="light"]) .header__title i {
+        background: none;
+        -webkit-text-fill-color: initial;
+        color: var(--color-text);
+    }
+
+    /* ─── Subtitle ───────────────────────────────────────────────────────────── */
     .header__subtitle {
         font-family: var(--font-sans);
-        font-size: clamp(1.2rem, 2vw, 1.8rem);
+        font-size: clamp(1rem, 2vw, 1.5rem);
         font-weight: 300;
         color: var(--color-text-light);
-        max-width: 600px;
         line-height: 1.4;
-        margin-bottom: 2rem;
-        font-family: var(--font-sans);
+        margin-bottom: 0;
     }
 
+    /* ─── Description paragraph ──────────────────────────────────────────────── */
+    .header__description {
+        font-family: var(--font-sans);
+        font-size: clamp(0.9rem, 1.5vw, 1.05rem);
+        font-weight: 300;
+        color: var(--color-text-light);
+        line-height: 1.65;
+        max-width: 480px;
+        margin-bottom: 0.5rem;
+    }
+
+    /* ─── Actions row ────────────────────────────────────────────────────────── */
     .header__actions {
         display: flex;
         align-items: center;
         gap: 2rem;
         flex-wrap: wrap;
-        margin-bottom: 4rem;
+        margin-bottom: 2rem;
     }
 
+    /* ─── Scroll indicator ───────────────────────────────────────────────────── */
     .scroll__down-btn {
-        width: 80px;
-        height: 80px;
+        width: 72px;
+        height: 72px;
         border-radius: 50%;
         border: 1px solid var(--color-border);
         display: flex;
@@ -145,7 +224,6 @@ const t = useTranslations(lang);
         justify-content: center;
         color: var(--color-text);
         transition: var(--transition);
-        margin-top: 2rem;
     }
 
     .scroll__down-btn:hover {
@@ -155,13 +233,27 @@ const t = useTranslations(lang);
     }
 
     .scroll-icon {
-        font-size: 2rem;
+        font-size: 1.6rem;
     }
 
-    /* RESPONSIVE */
-    @media screen and (max-width: 1024px) {
+    /* ─── Responsive ─────────────────────────────────────────────────────────── */
+    @media screen and (max-width: 1023px) {
         header {
             min-height: 700px;
+        }
+
+        /* Collapse to single column; sphere overlay is hidden */
+        .header__container {
+            grid-template-columns: 1fr;
+        }
+
+        .header__content {
+            max-width: 100%;
+        }
+
+        /* Sphere overlay hidden below 1024px — same threshold as before */
+        .header__sphere-wrapper {
+            display: none;
         }
     }
 
@@ -180,12 +272,8 @@ const t = useTranslations(lang);
         }
 
         .scroll__down-btn {
-            width: 60px;
-            height: 60px;
-        }
-
-        .scroll-icon {
-            font-size: 1.5rem;
+            width: 56px;
+            height: 56px;
         }
     }
 </style>

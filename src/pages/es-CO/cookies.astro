@@ -1,0 +1,32 @@
+---
+import LegalLayout from '../../layouts/LegalLayout.astro';
+import { getLangFromUrl, useTranslations } from '../../i18n/ui';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+---
+
+<LegalLayout title={t("app.pages.legal.cookies")}>
+  <p><strong>Fecha de Vigencia:</strong> 1 de Enero de 2026</p>
+
+  <p>Esta Política de Cookies explica cómo utilizamos las cookies y tecnologías similares para reconocerlo cuando visita nuestro sitio web. Explica qué son estas tecnologías y por qué las usamos, así como sus derechos para controlar nuestro uso de ellas.</p>
+
+  <h2>1. ¿Qué son las cookies?</h2>
+  <p>Las cookies son pequeños archivos de datos que se colocan en su computadora o dispositivo móvil cuando visita un sitio web. Los propietarios de sitios web utilizan ampliamente las cookies para hacer que sus sitios web funcionen, o para que funcionen de manera más eficiente, así como para proporcionar información de informes.</p>
+
+  <h2>2. ¿Por qué utilizamos cookies?</h2>
+  <p>Utilizamos cookies propias y de terceros por varias razones. Algunas cookies son necesarias por razones técnicas para que nuestro sitio web funcione, y nos referimos a ellas como cookies "esenciales" o "estrictamente necesarias". Otras cookies también nos permiten rastrear y dirigir los intereses de nuestros usuarios para mejorar la experiencia en nuestras propiedades.</p>
+
+  <h2>3. Tipos de cookies que utilizamos</h2>
+  <ul>
+    <li><strong>Cookies esenciales del sitio web:</strong> Estas cookies son estrictamente necesarias para brindarle los servicios disponibles a través de nuestro sitio web y para utilizar algunas de sus funciones.</li>
+    <li><strong>Cookies de rendimiento y funcionalidad:</strong> Estas cookies se utilizan para mejorar el rendimiento y la funcionalidad de nuestro sitio web, pero no son esenciales para su uso.</li>
+    <li><strong>Cookies analíticas y de personalización:</strong> Estas cookies recopilan información que se utiliza de forma agregada para ayudarnos a comprender cómo se utiliza nuestro sitio web o qué tan efectivas son nuestras campañas de marketing.</li>
+  </ul>
+
+  <h2>4. ¿Cómo puedo controlar las cookies?</h2>
+  <p>Tiene derecho a decidir si acepta o rechaza las cookies. Puede ejercer sus derechos de cookies configurando sus preferencias en el Administrador de consentimiento de cookies. También puede configurar o modificar los controles de su navegador web para aceptar o rechazar cookies.</p>
+
+  <h2>5. ¿Con qué frecuencia se actualizará esta Política?</h2>
+  <p>Podemos actualizar esta Política de Cookies de vez en cuando para reflejar, por ejemplo, cambios en las cookies que utilizamos o por otras razones operativas, legales o reglamentarias. Por lo tanto, vuelva a visitar esta Política de Cookies con regularidad para mantenerse informado sobre nuestro uso de cookies y tecnologías relacionadas.</p>
+</LegalLayout>

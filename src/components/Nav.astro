@@ -228,7 +228,7 @@ const esUrl = '/es-CO';
     box-shadow: var(--glass-shadow);
 }
 
-.desktop-nav a{
+.desktop-nav .nav-link {
     background: transparent;
     padding: 0.9rem;
     border-radius: 50%;
@@ -237,7 +237,7 @@ const esUrl = '/es-CO';
     font-size: 1.1rem;
 }
 
-.desktop-nav a:hover{
+.desktop-nav .nav-link:hover {
     background: rgba(0,0,0, 0.4);
 }
 
@@ -320,8 +320,8 @@ const esUrl = '/es-CO';
     font-size: 0.85rem;
     font-weight: 500;
     cursor: pointer;
-    border-radius: 0.5rem;
-    padding: 0.5rem 1rem;
+    border-radius: 0; /* Rectangular as requested */
+    padding: 0.6rem 1rem;
     display: flex;
     align-items: center;
     gap: 0.5rem;
