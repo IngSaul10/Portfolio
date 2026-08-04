@@ -27,6 +27,10 @@
     --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.05);
     --hero-overlay: rgba(244, 244, 244, 0.8);
     --hero-video-opacity: 0.9;
+
+    /* Hero-specific */
+    --hero-sphere-glow: rgba(56, 189, 248, 0.15); /* increased opacity for better visibility */
+    --hero-title-gradient: linear-gradient(135deg, var(--color-text) 0%, var(--color-text) 100%);
 }
 
 /* Dark Theme (User original colors adapted) */
@@ -46,6 +50,10 @@
     --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
     --hero-overlay: rgba(15, 23, 42, 0.8);
     --hero-video-opacity: 0.35;
+
+    /* Hero-specific */
+    --hero-sphere-glow: rgba(56, 189, 248, 0.18);
+    --hero-title-gradient: linear-gradient(135deg, #e0f2fe 0%, #38bdf8 100%);
 }
 
 :root {
