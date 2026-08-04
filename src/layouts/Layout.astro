@@ -50,5 +50,13 @@ const siteUrl = Astro.site || Astro.url.origin;
 	</head>
 	<body>
 		<slot />
+		<script>
+			import { inject } from '@vercel/analytics';
+			inject();
+		</script>
+		<script>
+			import { injectSpeedInsights } from '@vercel/speed-insights';
+			injectSpeedInsights();
+		</script>
 	</body>
 </html>
