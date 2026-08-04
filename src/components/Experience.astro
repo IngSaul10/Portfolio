@@ -12,12 +12,23 @@ const t = useTranslations(lang);
   <div class="container">
     <div class="about__section">
       <div class="about__image-wrapper">
-        <Image id="aboutImage" class="about__image" src={ME} alt="About Image" loading="lazy" />
+        <Image
+          id="aboutImage"
+          class="about__image"
+          src={ME}
+          alt="About Image"
+          loading="lazy"
+        />
       </div>
 
       <div class="about__content">
-        <h2 class="section__title" set:html={t("app.components.experience.h2_about")}></h2>
-        <p class="about__paragraph">{t("app.components.header.paragraph")}</p>
+        <h2
+          class="section__title"
+          set:html={t("app.components.experience.h2_about")}
+        />
+        <p class="about__paragraph">
+          {t("app.components.experience.paragraph")}
+        </p>
 
         <div class="about__stats">
           <div class="stat__item">
@@ -33,133 +44,46 @@ const t = useTranslations(lang);
             <p class="stat__label">{t("app.components.header.clients")}</p>
           </div>
         </div>
-      </div>
-    </div>
-
-    <div class="skills__section">
-      <div class="skills__header">
-        <h2 class="section__title" set:html={t("app.components.experience.h2_expertise")}></h2>
-        <h5 class="section__subtitle">
-          {t("app.components.experience.title1")}
-        </h5>
-      </div>
-
-      <div class="skills__container">
-        <!-- FRONTEND -->
-        <div class="skills__group">
-          <h3 class="skills__group-title">
-            {t("app.components.experience.subtitle1")}
-          </h3>
-          <ul class="skills__list">
-            <li>
-              <div class="skill__info">
-                <Icon name="logos:html-5" class="skill__icon" />
-                <span>{t("app.components.experience.titlebox1_item1")}</span>
-              </div>
-              <small class="skill__level"
-                >{t("app.components.experience.valuebox1_item1")}</small
-              >
-            </li>
-            <li>
-              <div class="skill__info">
-                <Icon name="logos:css-3" class="skill__icon" />
-                <span>{t("app.components.experience.titlebox1_item2")}</span>
-              </div>
-              <small class="skill__level"
-                >{t("app.components.experience.valuebox1_item2")}</small
-              >
-            </li>
-            <li>
-              <div class="skill__info">
-                <Icon name="logos:javascript" class="skill__icon" />
-                <span>{t("app.components.experience.titlebox1_item3")}</span>
-              </div>
-              <small class="skill__level"
-                >{t("app.components.experience.valuebox1_item3")}</small
-              >
-            </li>
-            <li>
-              <div class="skill__info">
-                <Icon name="logos:bootstrap" class="skill__icon" />
-                <span>{t("app.components.experience.titlebox1_item4")}</span>
-              </div>
-              <small class="skill__level"
-                >{t("app.components.experience.valuebox1_item4")}</small
-              >
-            </li>
-            <li>
-              <div class="skill__info">
-                <Icon name="logos:react" class="skill__icon" />
-                <span>{t("app.components.experience.titlebox1_item5")}</span>
-              </div>
-              <small class="skill__level"
-                >{t("app.components.experience.valuebox1_item5")}</small
-              >
-            </li>
-            <li>
-              <div class="skill__info">
-                <Icon name="logos:tailwindcss-icon" class="skill__icon" />
-                <span>{t("app.components.experience.titlebox1_item6")}</span>
-              </div>
-              <small class="skill__level"
-                >{t("app.components.experience.valuebox1_item6")}</small
-              >
-            </li>
-          </ul>
-        </div>
-
-        <!-- BACKEND -->
-        <div class="skills__group">
-          <h3 class="skills__group-title">
-            {t("app.components.experience.subtitle2")}
-          </h3>
-          <ul class="skills__list">
-            <li>
-              <div class="skill__info">
-                <Icon name="logos:nodejs-icon" class="skill__icon" />
-                <span>{t("app.components.experience.titlebox2_item1")}</span>
-              </div>
-              <small class="skill__level"
-                >{t("app.components.experience.valuebox2_item1")}</small
-              >
-            </li>
-            <li>
-              <div class="skill__info">
-                <Icon name="logos:dotnet" class="skill__icon" />
-                <span>{t("app.components.experience.titlebox2_item2")}</span>
-              </div>
-              <small class="skill__level"
-                >{t("app.components.experience.valuebox2_item2")}</small
-              >
-            </li>
-            <li>
-              <div class="skill__info">
-                <Icon name="vscode-icons:file-type-sql" class="skill__icon" />
-                <span>{t("app.components.experience.titlebox2_item3")}</span>
-              </div>
-              <small class="skill__level"
-                >{t("app.components.experience.valuebox2_item3")}</small
-              >
-            </li>
-            <li>
-              <div class="skill__info">
-                <Icon name="logos:mysql" class="skill__icon" />
-                <span>{t("app.components.experience.titlebox2_item4")}</span>
-              </div>
-              <small class="skill__level"
-                >{t("app.components.experience.valuebox2_item4")}</small
-              >
-            </li>
-            <li>
-              <div class="skill__info">
-                <Icon name="logos:mongodb-icon" class="skill__icon" />
-                <span>{t("app.components.experience.titlebox2_item5")}</span>
-              </div>
-              <small class="skill__level"
-                >{t("app.components.experience.valuebox2_item5")}</small
-              >
-            </li>
-          </ul>
+        <div class="about__tech">
+          <h5 class="tech__title">TECH STACK</h5>
+          <div class="tech__grid">
+            <div class="tech__item">
+              <Icon name="logos:html-5" class="tech__icon" title="HTML5" />
+              <span class="tech__name">HTML</span>
+            </div>
+            <div class="tech__item">
+              <Icon name="logos:css-3" class="tech__icon" title="CSS3" />
+              <span class="tech__name">CSS</span>
+            </div>
+            <div class="tech__item">
+              <Icon name="logos:javascript" class="tech__icon" title="JavaScript" />
+              <span class="tech__name">JavaScript</span>
+            </div>
+            <div class="tech__item">
+              <Icon name="logos:react" class="tech__icon" title="React" />
+              <span class="tech__name">React</span>
+            </div>
+            <div class="tech__item">
+              <Icon name="logos:nodejs-icon" class="tech__icon" title="Node.js" />
+              <span class="tech__name">Node.js</span>
+            </div>
+            <div class="tech__item">
+              <Icon name="logos:dotnet" class="tech__icon" title=".NET" />
+              <span class="tech__name">.NET</span>
+            </div>
+            <div class="tech__item">
+              <Icon name="vscode-icons:file-type-sql" class="tech__icon" title="SQL" />
+              <span class="tech__name">SQL</span>
+            </div>
+            <div class="tech__item">
+              <Icon name="logos:mysql" class="tech__icon" title="MySQL" />
+              <span class="tech__name">MySQL</span>
+            </div>
+            <div class="tech__item">
+              <Icon name="logos:tailwindcss-icon" class="tech__icon" title="Tailwind CSS" />
+              <span class="tech__name">Tailwind</span>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -168,22 +92,22 @@ const t = useTranslations(lang);
 
 <script>
   // Scroll reveal color effect for the About image
-  const aboutImage = document.getElementById('aboutImage');
-  
+  const aboutImage = document.getElementById("aboutImage");
+
   if (aboutImage) {
-    window.addEventListener('scroll', () => {
+    window.addEventListener("scroll", () => {
       const rect = aboutImage.getBoundingClientRect();
       const windowHeight = window.innerHeight;
-      
+
       // Calculate how much of the image is visible
       // when rect.top >= windowHeight (below screen), grayscale is 1 (100%)
       // when rect.top <= windowHeight / 2 (center of screen), grayscale is 0 (0%)
-      
+
       let progress = (rect.top - windowHeight / 2) / (windowHeight / 2);
-      
+
       // Clamp between 0 and 1
       progress = Math.max(0, Math.min(1, progress));
-      
+
       aboutImage.style.filter = `grayscale(${progress * 100}%)`;
     });
   }
@@ -278,66 +202,74 @@ const t = useTranslations(lang);
     letter-spacing: 1px;
   }
 
-  /* SKILLS SECTION */
-  .skills__header {
-    margin-bottom: 4rem;
+  /* TECH STACK MINI SECTION */
+  .about__tech {
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--color-border);
   }
 
-  .skills__container {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 4rem;
-  }
-
-  .skills__group-title {
-    font-family: var(--font-sans);
-    font-size: 1.2rem;
-    font-weight: 500;
-    color: var(--color-text);
-    margin-bottom: 2rem;
-    padding-bottom: 1rem;
-    border-bottom: 1px solid var(--color-border);
-  }
-
-  .skills__list {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-  }
-
-  .skills__list li {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 0.5rem 0;
-  }
-
-  .skill__info {
-    display: flex;
-    align-items: center;
-    gap: 1.2rem;
-    font-family: var(--font-sans);
-    font-size: 1.1rem;
-    color: var(--color-text);
-    line-height: 1;
-  }
-
-  .skill__icon {
-    width: 26px;
-    height: 26px;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .skill__level {
+  .tech__title {
     font-family: var(--font-sans);
     font-size: 0.9rem;
     color: var(--color-text-light);
-    font-weight: 300;
-    line-height: 1;
-    text-align: right;
+    margin-bottom: 1.5rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 400;
+  }
+
+  .tech__grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .tech__item {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.75rem;
+    cursor: default;
+    padding: 0.6rem 1.2rem;
+    border-radius: 0.75rem;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .tech__icon {
+    width: 24px;
+    height: 24px;
+    transition: transform 0.3s ease;
+  }
+
+  .tech__name {
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+    color: var(--color-text-light);
+    font-weight: 400;
+    transition: color 0.3s ease;
+  }
+
+  .tech__item:hover {
+    transform: translateY(-3px);
+    border-color: var(--color-primary);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  }
+
+  :global([data-theme="light"]) .tech__item:hover {
+    border-color: var(--color-text);
+  }
+
+  .tech__item:hover .tech__icon {
+    transform: scale(1.1);
+  }
+
+  .tech__item:hover .tech__name {
+    color: var(--color-text);
   }
 
   /* *************************** MEDIA QUERIES *************** */
@@ -355,14 +287,17 @@ const t = useTranslations(lang);
   }
 
   @media screen and (max-width: 768px) {
-    .skills__container {
-      grid-template-columns: 1fr;
-      gap: 3rem;
-    }
-
     .about__stats {
       flex-direction: column;
       gap: 1.5rem;
+    }
+
+    .tech__grid {
+      gap: 1.5rem;
+      justify-content: center;
+    }
+    .about__tech {
+      text-align: center;
     }
   }
 </style>

@@ -1,0 +1,728 @@
+---
+import { Icon } from "astro-icon/components";
+
+/**
+ * HeroTechSphere.astro
+ *
+ * Cinematic, premium particle globe with independent satellite orbital system.
+ *
+ * Globe:    6000-particle dense shell with ShaderMaterial breathing + data pulse
+ * Connections: 1200 dynamic edges fading organically, pulse-reactive
+ * Orbits:   3 decorative ring lines rotating independently
+ * Glow:     Two-layer radial (inner tight + outer ambient)
+ * Badges:   5 technology badges each on their own independent 3D orbit
+ *           — position computed via 3D rotation + camera projection each frame
+ *           — depth-based opacity/scale (behind globe = faint, in front = full)
+ *           — per-badge floating sine wave (4–6px, 5–8s, random phase)
+ *           — edge-fade prevents clipping illusion at viewport boundary
+ */
+---
+
+<div id="hero-sphere-root" class="hero-sphere-root" aria-hidden="true">
+  <canvas id="hero-sphere-canvas" class="hero-sphere-canvas"></canvas>
+  <div id="hero-sphere-labels" class="hero-sphere-labels"></div>
+
+  <!-- Hidden icon templates cloned into badges at runtime -->
+  <div id="hero-sphere-icon-templates" style="display: none;">
+    <div data-icon-id="dotnet"><Icon name="logos:dotnet" /></div>
+    <div data-icon-id="sql"><Icon name="vscode-icons:file-type-sql" /></div>
+    <div data-icon-id="azure"><Icon name="logos:microsoft-azure" /></div>
+    <div data-icon-id="aws"><Icon name="logos:aws" /></div>
+    <div data-icon-id="react"><Icon name="logos:react" /></div>
+  </div>
+</div>
+
+<script>
+  import * as THREE from "three";
+
+  // ── Globe configuration ───────────────────────────────────────────────────────
+  const R              = 2.8;   // sphere radius (world units)
+  const N_PTS          = 6000;  // particle count — do not reduce
+  const N_DUST         = 600;   // background depth layer particles
+  const CONNECT_DIST   = 0.50;  // max neighbor distance for connections
+  const MAX_CONNECT    = 1200;  // connection pairs cap (~20% surface coverage)
+
+  // ── Badge orbital definitions — each badge is an independent satellite ────────
+  // radius: Three.js world units from globe center
+  // spd:    radians/second (negative = retrograde)
+  // tiltX, tiltY: orbital plane inclination in radians
+  // phase:  initial angle offset (evenly distributed around sphere for balance)
+  // floatPeriod: seconds per vertical float cycle
+  // floatAmp:    pixels of vertical floating travel
+  const BADGE_DEFS = [
+    { id: 'dotnet', label: '.NET',   radius: R * 1.65, spd:  0.030, tiltX:  0.85, tiltY:  0.30, phase: 0.00, floatPeriod: 5.8, floatAmp: 5 },
+    { id: 'sql',    label: 'SQL',    radius: R * 1.92, spd: -0.022, tiltX: -0.45, tiltY:  1.00, phase: 1.26, floatPeriod: 7.2, floatAmp: 4 },
+    { id: 'azure',  label: 'Azure',  radius: R * 1.58, spd:  0.038, tiltX:  0.20, tiltY: -0.70, phase: 2.51, floatPeriod: 6.0, floatAmp: 6 },
+    { id: 'aws',    label: 'AWS',    radius: R * 1.82, spd: -0.018, tiltX: -0.80, tiltY:  0.20, phase: 3.77, floatPeriod: 8.0, floatAmp: 4 },
+    { id: 'react',  label: 'React',  radius: R * 1.74, spd:  0.028, tiltX:  0.55, tiltY: -0.90, phase: 5.02, floatPeriod: 6.5, floatAmp: 5 },
+  ];
+
+  // ── GLSL Shaders ─────────────────────────────────────────────────────────────
+  const particleVertexShader = `
+    attribute float size;
+    attribute float phase;
+    varying vec3 vColor;
+    varying float vOpacity;
+
+    uniform float uTime;
+    uniform float uPulseTime;
+    uniform float uPulseDuration;
+
+    void main() {
+      vColor = color;
+
+      // Breathing: 88–100% brightness, ~8s slow period, per-particle phase offset
+      float breath = sin(uTime * 0.12 + phase) * 0.5 + 0.5;
+      vOpacity = 0.88 + breath * 0.12;
+
+      // Data pulse: expanding wave from center, subtle and brief
+      float dist = length(position);
+      float timeSincePulse = uTime - uPulseTime;
+      float pulseRadius = timeSincePulse * 6.0;
+
+      if (timeSincePulse > 0.0 && timeSincePulse < uPulseDuration) {
+        float waveDist = abs(dist - pulseRadius);
+        if (waveDist < 0.8) {
+          float strength = (1.0 - waveDist / 0.8) * (1.0 - timeSincePulse / uPulseDuration) * 0.3;
+          vOpacity += strength;
+          vColor += vec3(strength * 0.4);
+        }
+      }
+
+      vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+      gl_PointSize = size * (320.0 / -mvPosition.z);
+      gl_Position = projectionMatrix * mvPosition;
+    }
+  `;
+
+  const particleFragmentShader = `
+    varying vec3 vColor;
+    varying float vOpacity;
+    uniform sampler2D pointTexture;
+    uniform float uGlobalOpacity;
+
+    void main() {
+      vec4 tex = texture2D(pointTexture, gl_PointCoord);
+      if (tex.a < 0.01) discard;
+      gl_FragColor = vec4(vColor, clamp(vOpacity * uGlobalOpacity, 0.0, 1.0) * tex.a);
+    }
+  `;
+
+  // ── Helpers ───────────────────────────────────────────────────────────────────
+  const isDark = () => document.documentElement.getAttribute("data-theme") === "dark";
+
+  function makeGlowTex(stops: { stop: number; color: string }[]): THREE.CanvasTexture {
+    const s = 256;
+    const cv = document.createElement("canvas");
+    cv.width = cv.height = s;
+    const ctx = cv.getContext("2d")!;
+    const g = ctx.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+    stops.forEach(cs => g.addColorStop(cs.stop, cs.color));
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, s, s);
+    return new THREE.CanvasTexture(cv);
+  }
+
+  function makeParticleTex(): THREE.CanvasTexture {
+    const s = 32;
+    const cv = document.createElement("canvas");
+    cv.width = cv.height = s;
+    const ctx = cv.getContext("2d")!;
+    const g = ctx.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+    g.addColorStop(0,   "rgba(255,255,255,1)");
+    g.addColorStop(0.5, "rgba(255,255,255,0.6)");
+    g.addColorStop(1,   "rgba(255,255,255,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, s, s);
+    return new THREE.CanvasTexture(cv);
+  }
+
+  // ── Main initializer ──────────────────────────────────────────────────────────
+  function initSphere(): void {
+    const root   = document.getElementById("hero-sphere-root")   as HTMLElement | null;
+    const canvas = document.getElementById("hero-sphere-canvas") as HTMLCanvasElement | null;
+    const labels = document.getElementById("hero-sphere-labels") as HTMLElement | null;
+    if (!root || !canvas || !labels) return;
+
+    const noMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // ── Mouse tracking ──────────────────────────────────────────────────────────
+    let targetRotX = 0, targetRotY = 0;
+    let currentRotX = 0, currentRotY = 0;
+
+    const onMouseMove = (e: MouseEvent) => {
+      targetRotY = ((e.clientX / window.innerWidth)  * 2 - 1) * 0.12;
+      targetRotX = (-(e.clientY / window.innerHeight) * 2 + 1) * 0.12;
+    };
+    document.addEventListener("mousemove", onMouseMove);
+
+    // ── Scene setup ─────────────────────────────────────────────────────────────
+    const scene = new THREE.Scene();
+    let W = root.clientWidth, H = root.clientHeight;
+    const camera = new THREE.PerspectiveCamera(45, W / H, 0.1, 100);
+    camera.position.set(0, 0, 14);
+
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(W, H);
+    renderer.setClearColor(0x000000, 0);
+
+    const particleTex = makeParticleTex();
+
+    // ── 1. Dense particle globe ─────────────────────────────────────────────────
+    type V3 = [number, number, number];
+    const pts: V3[] = [];
+    const sizes  = new Float32Array(N_PTS);
+    const phases = new Float32Array(N_PTS);
+
+    for (let i = 0; i < N_PTS; i++) {
+      const phi   = Math.acos(1 - (2 * (i + 0.5)) / N_PTS);
+      const theta = Math.PI * (1 + Math.sqrt(5)) * i;
+      const rOff  = R + (Math.random() * 0.03 - 0.015); // tight shell
+
+      pts.push([
+        rOff * Math.sin(phi) * Math.cos(theta),
+        rOff * Math.sin(phi) * Math.sin(theta),
+        rOff * Math.cos(phi),
+      ]);
+      sizes[i]  = Math.random() * 0.025 + 0.018;
+      phases[i] = Math.random() * Math.PI * 2;
+    }
+
+    const colBuf = new Float32Array(N_PTS * 3);
+    function computeGlobeColors() {
+      const dark = isDark();
+      pts.forEach(([x,, ], i) => {
+        const t = (x / R + 1) / 2;
+        colBuf[i*3]   = dark ? 0.1 + t * 0.56 : 0.25 + t * 0.45;
+        colBuf[i*3+1] = dark ? 0.1 + t * 0.23 : 0.15 + t * 0.35;
+        colBuf[i*3+2] = dark ? 0.5 + t * 0.47 : 0.70 + t * 0.30;
+      });
+    }
+    computeGlobeColors();
+
+    const ptGeo = new THREE.BufferGeometry();
+    ptGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(pts.flat()), 3));
+    ptGeo.setAttribute("color",    new THREE.BufferAttribute(colBuf, 3));
+    ptGeo.setAttribute("size",     new THREE.BufferAttribute(sizes, 1));
+    ptGeo.setAttribute("phase",    new THREE.BufferAttribute(phases, 1));
+
+    const ptUniforms = {
+      uTime:          { value: 0 },
+      uPulseTime:     { value: -999.0 },
+      uPulseDuration: { value: 2.2 },
+      pointTexture:   { value: particleTex },
+      uGlobalOpacity: { value: isDark() ? 0.9 : 0.8 },
+    };
+
+    const ptMat = new THREE.ShaderMaterial({
+      uniforms: ptUniforms,
+      vertexShader: particleVertexShader,
+      fragmentShader: particleFragmentShader,
+      transparent: true,
+      blending:  isDark() ? THREE.AdditiveBlending : THREE.NormalBlending,
+      depthWrite: false,
+      vertexColors: true,
+    });
+
+    const globeGroup = new THREE.Group();
+    globeGroup.add(new THREE.Points(ptGeo, ptMat));
+    scene.add(globeGroup);
+
+    // ── 2. Dynamic connections (~20% surface coverage) ──────────────────────────
+    const connectionPairs: [number, number][] = [];
+    const step = Math.max(1, Math.floor(N_PTS / 300));
+    for (let i = 0; i < N_PTS && connectionPairs.length < MAX_CONNECT; i += step) {
+      for (let j = i + 1; j < N_PTS && connectionPairs.length < MAX_CONNECT; j += step) {
+        const dx = pts[i][0]-pts[j][0], dy = pts[i][1]-pts[j][1], dz = pts[i][2]-pts[j][2];
+        if (dx*dx+dy*dy+dz*dz < CONNECT_DIST * CONNECT_DIST) {
+          connectionPairs.push([i, j]);
+        }
+      }
+    }
+
+    const linePos = new Float32Array(connectionPairs.length * 6);
+    const lineCol = new Float32Array(connectionPairs.length * 6);
+    const lineGeo = new THREE.BufferGeometry();
+    lineGeo.setAttribute("position", new THREE.BufferAttribute(linePos, 3));
+    lineGeo.setAttribute("color",    new THREE.BufferAttribute(lineCol, 3));
+
+    const lineMat = new THREE.LineBasicMaterial({
+      vertexColors: true, transparent: true, opacity: 1.0,
+      blending: isDark() ? THREE.AdditiveBlending : THREE.NormalBlending, depthWrite: false,
+    });
+    globeGroup.add(new THREE.LineSegments(lineGeo, lineMat));
+
+    // ── 3. Background depth particles ───────────────────────────────────────────
+    const dustPts: number[] = [];
+    for (let i = 0; i < N_DUST; i++) {
+      const rad = R * 1.5 + Math.random() * R * 2.5;
+      const u = Math.random(), v = Math.random();
+      const th = u * 2 * Math.PI, ph = Math.acos(2*v-1);
+      dustPts.push(rad*Math.sin(ph)*Math.cos(th), rad*Math.sin(ph)*Math.sin(th), rad*Math.cos(ph));
+    }
+    const dustGeo = new THREE.BufferGeometry();
+    dustGeo.setAttribute("position", new THREE.Float32BufferAttribute(dustPts, 3));
+    const dustMat = new THREE.PointsMaterial({
+      size: 0.025, map: particleTex,
+      color: new THREE.Color(isDark() ? 0xa855f7 : 0x3730a3),
+      transparent: true, opacity: isDark() ? 0.25 : 0.55,
+      blending: isDark() ? THREE.AdditiveBlending : THREE.NormalBlending, depthWrite: false,
+    });
+    const dustCloud = new THREE.Points(dustGeo, dustMat);
+    scene.add(dustCloud);
+
+    // ── 4. Decorative orbit rings (visual silhouette, no badges attached) ────────
+    type RingCfg = { a: number; rx: number; ry: number; rz: number; spd: number };
+    const ringCfgs: RingCfg[] = [
+      { a: R*1.30, rx:  Math.PI/3,  ry:  Math.PI/6, rz: 0,           spd:  0.055 },
+      { a: R*1.50, rx: -Math.PI/5,  ry:  Math.PI/4, rz: Math.PI/8,   spd: -0.035 },
+      { a: R*1.70, rx:  Math.PI/7,  ry: -Math.PI/5, rz: -Math.PI/6,  spd:  0.045 },
+    ];
+
+    const ringsGroup = new THREE.Group();
+    const rings = ringCfgs.map(cfg => {
+      const group = new THREE.Group();
+      group.rotation.set(cfg.rx, cfg.ry, cfg.rz);
+
+      const curve = new THREE.EllipseCurve(0, 0, cfg.a, cfg.a, 0, Math.PI*2, false, 0);
+      const rGeo  = new THREE.BufferGeometry().setFromPoints(curve.getPoints(160));
+      const rMat  = new THREE.LineBasicMaterial({
+        color: isDark() ? 0x8b5cf6 : 0x512bd4, transparent: true,
+        opacity: isDark() ? 0.28 : 0.14,
+      });
+      group.add(new THREE.Line(rGeo, rMat));
+
+      const dMat = new THREE.MeshBasicMaterial({
+        color: isDark() ? 0xc4b5fd : 0x818cf8, transparent: true, opacity: 0.9,
+      });
+      const dot = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 8), dMat);
+      group.add(dot);
+
+      ringsGroup.add(group);
+      return { group, dot, cfg, angle: Math.random() * Math.PI * 2, rMat, dMat };
+    });
+    scene.add(ringsGroup);
+
+    // ── 5. Radial glow — emitted from sphere surface ──────────────────────────────
+    const innerGlowTexDark  = makeGlowTex([
+      { stop: 0.00, color: "rgba(168,85,247,0.55)" },
+      { stop: 0.35, color: "rgba(99,102,241,0.20)" },
+      { stop: 0.65, color: "rgba(59,130,246,0.05)" },
+      { stop: 1.00, color: "rgba(0,0,0,0)" },
+    ]);
+    const innerGlowTexLight = makeGlowTex([
+      { stop: 0.00, color: "rgba(109,40,217,0.45)" },
+      { stop: 0.35, color: "rgba(79,70,229,0.25)" },
+      { stop: 0.65, color: "rgba(37,99,235,0.10)" },
+      { stop: 1.00, color: "rgba(255,255,255,0)" },
+    ]);
+    const ambientGlowTexDark  = makeGlowTex([
+      { stop: 0.00, color: "rgba(99,102,241,0.08)" },
+      { stop: 0.40, color: "rgba(59,130,246,0.03)" },
+      { stop: 0.75, color: "rgba(17,24,39,0.01)" },
+      { stop: 1.00, color: "rgba(0,0,0,0)" },
+    ]);
+    const ambientGlowTexLight = makeGlowTex([
+      { stop: 0.00, color: "rgba(139,92,246,0.06)" },
+      { stop: 0.40, color: "rgba(99,102,241,0.02)" },
+      { stop: 1.00, color: "rgba(255,255,255,0)" },
+    ]);
+
+    const innerGlowMat = new THREE.SpriteMaterial({
+      map: isDark() ? innerGlowTexDark : innerGlowTexLight,
+      transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
+    });
+    const innerGlow = new THREE.Sprite(innerGlowMat);
+    innerGlow.scale.set(R*2.8, R*2.8, 1);
+
+    const ambientGlowMat = new THREE.SpriteMaterial({
+      map: isDark() ? ambientGlowTexDark : ambientGlowTexLight,
+      transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
+    });
+    const ambientGlow = new THREE.Sprite(ambientGlowMat);
+    ambientGlow.scale.set(R*7, R*7, 1);
+    ambientGlow.position.z = -1;
+
+    scene.add(ambientGlow);
+    scene.add(innerGlow);
+
+    // ── 6. Perspective grid ──────────────────────────────────────────────────────
+    const gridColor = isDark() ? 0x2a1b4a : 0xe0d8f0;
+    const gridHelper = new THREE.GridHelper(30, 30, gridColor, gridColor);
+    gridHelper.position.y = -R - 3;
+    const gridMat = gridHelper.material as THREE.LineBasicMaterial;
+    gridMat.transparent = true;
+    gridMat.opacity = isDark() ? 0.10 : 0.05;
+    scene.add(gridHelper);
+    scene.fog = new THREE.Fog(isDark() ? 0x090b14 : 0xf9fafb, 8, 25);
+
+    // ── 7. Independent badge satellite system ────────────────────────────────────
+    // Each badge is a pure HTML element — position set every frame via 3D projection.
+    // No CSS2DRenderer needed. Full control over depth, opacity, float, and edge-fade.
+
+    const tmpV = new THREE.Vector3();
+
+    type BadgeState = {
+      el: HTMLDivElement;
+      def: typeof BADGE_DEFS[number];
+      angle: number;
+      // Smooth position for interpolation
+      curX: number;
+      curY: number;
+    };
+
+    const badgeStates: BadgeState[] = BADGE_DEFS.map(def => {
+      const el = document.createElement("div");
+      el.className = "tech-badge";
+      el.dataset.id = def.id;
+
+      const iconSpan = document.createElement("span");
+      iconSpan.className = "tech-badge__icon";
+      const tmpl = document.querySelector(`#hero-sphere-icon-templates [data-icon-id="${def.id}"]`);
+      if (tmpl?.firstElementChild) {
+        iconSpan.appendChild(tmpl.firstElementChild.cloneNode(true));
+      }
+
+      const nameSpan = document.createElement("span");
+      nameSpan.className = "tech-badge__name";
+      nameSpan.textContent = def.label;
+
+      el.appendChild(iconSpan);
+      el.appendChild(nameSpan);
+      labels.appendChild(el);
+
+      return { el, def, angle: def.phase, curX: W / 2, curY: H / 2 };
+    });
+
+    // ── Resize ──────────────────────────────────────────────────────────────────
+    const onResize = () => {
+      W = root.clientWidth; H = root.clientHeight;
+      camera.aspect = W / H;
+      camera.updateProjectionMatrix();
+      renderer.setSize(W, H);
+    };
+    window.addEventListener("resize", onResize);
+
+    // ── Theme observer ──────────────────────────────────────────────────────────
+    const themeObs = new MutationObserver(() => {
+      const dark = isDark();
+      computeGlobeColors();
+      ptGeo.attributes.color.needsUpdate = true;
+      ptUniforms.uGlobalOpacity.value = dark ? 0.9 : 0.95;
+      ptMat.blending = dark ? THREE.AdditiveBlending : THREE.NormalBlending;
+      lineMat.blending = dark ? THREE.AdditiveBlending : THREE.NormalBlending;
+      dustMat.blending = dark ? THREE.AdditiveBlending : THREE.NormalBlending;
+      dustMat.color.setHex(dark ? 0xa855f7 : 0x3730a3);
+      dustMat.opacity = dark ? 0.25 : 0.55;
+      innerGlowMat.map = dark ? innerGlowTexDark : innerGlowTexLight;
+      ambientGlowMat.map = dark ? ambientGlowTexDark : ambientGlowTexLight;
+      gridMat.opacity = dark ? 0.10 : 0.05;
+      gridMat.color.setHex(dark ? 0x2a1b4a : 0xe0d8f0);
+      scene.fog = new THREE.Fog(dark ? 0x090b14 : 0xf9fafb, 8, 25);
+      rings.forEach(r => {
+        (r.rMat as THREE.LineBasicMaterial).opacity = dark ? 0.28 : 0.14;
+        (r.rMat as THREE.LineBasicMaterial).color.setHex(dark ? 0x8b5cf6 : 0x512bd4);
+        (r.dMat as THREE.MeshBasicMaterial).color.setHex(dark ? 0xc4b5fd : 0x818cf8);
+      });
+    });
+    themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+    // ── Animation loop ──────────────────────────────────────────────────────────
+    let rafId: number;
+    let lastT = 0, globalTime = 0, lastPulseTime = 0;
+
+    function tick(t: number) {
+      rafId = requestAnimationFrame(tick);
+      const dt = Math.min((t - lastT) / 1000, 0.05);
+      lastT = t;
+      globalTime += dt;
+
+      ptUniforms.uTime.value = globalTime;
+
+      // Pulse trigger every ~8s with slight randomness
+      if (globalTime - lastPulseTime > 8.0 + Math.random() * 2) {
+        ptUniforms.uPulseTime.value = globalTime;
+        lastPulseTime = globalTime;
+      }
+
+      if (!noMotion) {
+        // Globe rotation — very slow, heavy, almost imperceptible
+        globeGroup.rotation.y += dt * 0.015;
+        globeGroup.rotation.x += dt * 0.005;
+
+        // Smooth mouse parallax
+        currentRotX += (targetRotX - currentRotX) * 2.5 * dt;
+        currentRotY += (targetRotY - currentRotY) * 2.5 * dt;
+        globeGroup.rotation.y += currentRotY * 0.05;
+        globeGroup.rotation.x += currentRotX * 0.05;
+        ringsGroup.rotation.y = currentRotY * 0.25;
+        ringsGroup.rotation.x = currentRotX * 0.25;
+        dustCloud.position.x  = currentRotY * 1.2;
+        dustCloud.position.y  = -currentRotX * 1.2;
+
+        // Dynamic connections — organic fade + pulse lighting
+        const pulseElapsed = globalTime - ptUniforms.uPulseTime.value;
+        const pulseRadius  = pulseElapsed * 6.0;
+        let idx = 0;
+        for (const [i, j] of connectionPairs) {
+          const p1 = pts[i], p2 = pts[j];
+          const fadeSin = Math.sin(globalTime * 0.18 + p1[0] * 1.3 + p2[2] * 0.8) * 0.5 + 0.5;
+          let intensity = 0.10 + fadeSin * 0.35;
+
+          if (pulseElapsed > 0 && pulseElapsed < 2.5) {
+            const avgDist = (Math.sqrt(p1[0]*p1[0]+p1[1]*p1[1]+p1[2]*p1[2]) + Math.sqrt(p2[0]*p2[0]+p2[1]*p2[1]+p2[2]*p2[2])) * 0.5;
+            const wDist = Math.abs(avgDist - pulseRadius);
+            if (wDist < 0.9) {
+              intensity += (1 - wDist / 0.9) * (1 - pulseElapsed / 2.5) * 0.55;
+            }
+          }
+
+          const iC = i*3, jC = j*3;
+          linePos[idx]   = p1[0]; linePos[idx+1] = p1[1]; linePos[idx+2] = p1[2];
+          lineCol[idx]   = colBuf[iC]   * intensity;
+          lineCol[idx+1] = colBuf[iC+1] * intensity;
+          lineCol[idx+2] = colBuf[iC+2] * intensity;
+          linePos[idx+3] = p2[0]; linePos[idx+4] = p2[1]; linePos[idx+5] = p2[2];
+          lineCol[idx+3] = colBuf[jC]   * intensity;
+          lineCol[idx+4] = colBuf[jC+1] * intensity;
+          lineCol[idx+5] = colBuf[jC+2] * intensity;
+          idx += 6;
+        }
+        lineGeo.attributes.position.needsUpdate = true;
+        lineGeo.attributes.color.needsUpdate    = true;
+
+        // Decorative ring rotation + traveling dot
+        for (const r of rings) {
+          r.group.rotation.z += dt * r.cfg.spd * 0.1;
+          r.angle += dt * r.cfg.spd;
+          r.dot.position.set(r.cfg.a * Math.cos(r.angle), r.cfg.a * Math.sin(r.angle), 0);
+        }
+
+        // Dust slow drift
+        dustCloud.rotation.y -= dt * 0.008;
+        dustCloud.rotation.z += dt * 0.002;
+
+        // ── Badge satellite orbits ─────────────────────────────────────────────
+        // Must render scene first to get accurate projection, so we'll update after render.
+        // (Positions are 1 frame behind projection, imperceptible at these speeds.)
+        for (const b of badgeStates) {
+          b.angle += dt * b.def.spd;
+
+          const { radius, tiltX, tiltY, phase, floatPeriod, floatAmp } = b.def;
+          const a = b.angle;
+
+          // 3D point on circle in XZ plane, then rotate by tiltX around X and tiltY around Y
+          const x0 = radius * Math.cos(a);
+          const z0 = radius * Math.sin(a);
+
+          // Rotate around X axis by tiltX
+          const y1 = -z0 * Math.sin(tiltX);
+          const z1 =  z0 * Math.cos(tiltX);
+
+          // Rotate around Y axis by tiltY
+          const x2 =  x0 * Math.cos(tiltY) + z1 * Math.sin(tiltY);
+          const z2 = -x0 * Math.sin(tiltY) + z1 * Math.cos(tiltY);
+
+          // z2: positive = in front of camera, negative = behind globe
+          // Normalize to [0,1] for depth cues
+          const depthT = (z2 / radius + 1) / 2;
+
+          // Project world position to screen
+          tmpV.set(x2, y1, z2);
+          tmpV.project(camera);
+          const rawX = (tmpV.x  + 1) / 2 * W;
+          const rawY = (-tmpV.y + 1) / 2 * H;
+
+          // Floating sine wave (skip float Y when hovered)
+          const isHovered = b.el.matches(":hover");
+          const floatY = isHovered ? 0 : Math.sin(globalTime * (Math.PI * 2 / floatPeriod) + phase) * floatAmp;
+
+          // Smooth position interpolation (lerp toward target, 8x per second)
+          const lerpFactor = Math.min(1, 8.0 * dt);
+          b.curX += (rawX - b.curX) * lerpFactor;
+          b.curY += (rawY + floatY - b.curY) * lerpFactor;
+
+          // Depth-based opacity: behind globe (depthT < 0.5) → fades to 0.45
+          const depthOpacity = 0.45 + depthT * 0.55;
+
+          // Edge fade — prevents hard clipping at viewport boundary
+          const PAD = 100;
+          const edgeFadeX = Math.max(0, Math.min(1, (Math.min(b.curX, W - b.curX) - PAD * 0.5) / PAD));
+          const edgeFadeY = Math.max(0, Math.min(1, (Math.min(b.curY, H - b.curY) - PAD * 0.5) / PAD));
+          const edgeFade  = Math.min(edgeFadeX, edgeFadeY);
+
+          const opacity  = depthOpacity * edgeFade;
+          const scaleVal = (isHovered ? 1.07 : 0.90) + depthT * (isHovered ? 0 : 0.10);
+
+          b.el.style.left      = `${b.curX}px`;
+          b.el.style.top       = `${b.curY}px`;
+          b.el.style.opacity   = `${opacity.toFixed(3)}`;
+
+          // Scale: depth cue + hover boost — managed via JS transform each frame
+          // translateZ creates smooth depth layering without abrupt zIndex flipping
+          const translateZ = (depthT - 0.5) * 20; // -10px (behind) to +10px (front)
+          b.el.style.transform = `translate(-50%,-50%) scale(${scaleVal.toFixed(3)}) translateZ(${translateZ.toFixed(1)}px)`;
+
+          // Smooth depth z-index: transition when crossing the midpoint
+          // Using a wider dead-zone prevents rapid flipping
+          if (depthT > 0.55) b.el.style.zIndex = "3";
+          else if (depthT < 0.45) b.el.style.zIndex = "1";
+
+          b.el.style.pointerEvents = opacity > 0.15 ? "auto" : "none";
+
+          // Hover brightness: CSS class toggle lets the transition in the stylesheet animate smoothly
+          b.el.classList.toggle("is-hovered", isHovered);
+        }
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    requestAnimationFrame(tick);
+
+    // ── Cleanup ─────────────────────────────────────────────────────────────────
+    function cleanup() {
+      cancelAnimationFrame(rafId);
+      renderer.dispose();
+      ptGeo.dispose();   ptMat.dispose();
+      lineGeo.dispose(); lineMat.dispose();
+      dustGeo.dispose(); dustMat.dispose();
+      innerGlowTexDark.dispose(); innerGlowTexLight.dispose();
+      ambientGlowTexDark.dispose(); ambientGlowTexLight.dispose();
+      particleTex.dispose();
+      themeObs.disconnect();
+      document.removeEventListener("mousemove", onMouseMove);
+      window.removeEventListener("resize", onResize);
+      badgeStates.forEach(b => b.el.remove());
+    }
+    document.addEventListener("astro:before-swap", cleanup, { once: true });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initSphere, { once: true });
+  } else {
+    initSphere();
+  }
+</script>
+
+<style>
+  /* ── Container ───────────────────────────────────────────────────────────── */
+  .hero-sphere-root {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 400px;
+    overflow: visible; /* badges may extend slightly beyond; edge-fade handles visibility */
+  }
+
+  .hero-sphere-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .hero-sphere-labels {
+    position: absolute;
+    inset: 0;
+    pointer-events: none; /* container blocks; individual badges restore via JS */
+    z-index: 2;
+    overflow: visible;
+    /* 3D context for translateZ depth on badges */
+    perspective: 800px;
+    perspective-origin: 50% 50%;
+  }
+
+  /* ── Technology badge ────────────────────────────────────────────────────── */
+  :global(.tech-badge) {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.38rem 0.78rem;
+    border-radius: 2rem;
+
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+
+    /* Depth z-order and motion managed by JS; these transitions smooth visual state changes */
+    transition:
+      opacity 0.5s ease,
+      filter  0.3s ease;
+
+    /* Dark mode glassmorphism */
+    background: rgba(12, 14, 28, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow:
+      0 6px 24px rgba(0, 0, 0, 0.25),
+      inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    color: rgba(235, 235, 255, 0.92);
+
+    /* transform and left/top managed by JS every frame */
+    will-change: transform, opacity;
+    cursor: pointer;
+
+    /* Enable 3D depth for translateZ */
+    transform-style: preserve-3d;
+  }
+
+  /* Light mode */
+  :global([data-theme="light"] .tech-badge) {
+    background: rgba(255, 255, 255, 0.62);
+    border: 1px solid rgba(80, 80, 120, 0.08);
+    box-shadow:
+      0 4px 18px rgba(0, 0, 0, 0.06),
+      inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    color: rgba(25, 28, 50, 0.92);
+  }
+
+  /* Hover — border accent via CSS; scale & brightness via JS class toggle */
+  :global(.tech-badge:hover),
+  :global(.tech-badge.is-hovered) {
+    border-color: rgba(168, 85, 247, 0.38);
+    filter: brightness(1.18);
+    box-shadow:
+      0 8px 28px rgba(0, 0, 0, 0.3),
+      0 0 14px rgba(168, 85, 247, 0.14),
+      inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  }
+
+  :global([data-theme="light"] .tech-badge:hover),
+  :global([data-theme="light"] .tech-badge.is-hovered) {
+    border-color: rgba(139, 92, 246, 0.38);
+    filter: brightness(1.12);
+    box-shadow:
+      0 8px 24px rgba(0, 0, 0, 0.10),
+      0 0 14px rgba(139, 92, 246, 0.16),
+      inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  }
+
+  /* Badge icon */
+  :global(.tech-badge__icon) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+  }
+
+  :global(.tech-badge__icon svg) {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Badge label */
+  :global(.tech-badge__name) {
+    line-height: 1;
+    opacity: 0.92;
+  }
+</style>

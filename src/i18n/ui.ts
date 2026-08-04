@@ -16,12 +16,14 @@ export const ui = {
     "app.components.header.clients_value": "4+ Worldwide",
     "app.components.header.projects": "Projects",
     "app.components.header.projects_value": "15+ Completed",
-    "app.components.header.paragraph": "I specialize in creating modern, attractive and functional web solutions. I invite you to explore my complete portfolio. My goal is to exceed your expectations and provide an exceptional user experience, I look forward to working with you on your next online project!",
+    "app.components.header.paragraph": "I build scalable digital products, exceptional experiences, and solutions that make a real impact, I look forward to working with you on your next online project!",
     "app.components.header.scroll": "Scroll Down",
     "app.components.header.cta.button1": "Download CV",
     "app.components.header.cta.button2": "Let's Talk!",
+    "app.components.header.badge": "Available for new opportunities",
     "app.components.experience.title1": "What Skills I have",
     "app.components.experience.title2": "My Experience",
+    "app.components.experience.paragraph": "Fullstack developer with 5+ years of experience building scalable web applications and AI-powered solutions. I combine clean code with creative problem solving to deliver exceptional results.",
     "app.components.experience.h2_about": "About <i>me</i>",
     "app.components.experience.h2_expertise": "My <i>expertise</i>",
     "app.components.experience.subtitle1": "Frontend Development",
@@ -86,6 +88,7 @@ export const ui = {
     "app.components.portfolio.item1_title": "Pronunza - Language Learning Platform",
     "app.components.portfolio.item1_category": "Web Application",
     "app.components.portfolio.cta": "View Case Study",
+    "app.components.portfolio.cta_pending": "Case Study in Progress",
     "app.components.portfolio.item2_title": "WanderStay - Accommodation Booking Platform",
     "app.components.portfolio.item2_category": "Frontend & UI Design",
     "app.components.portfolio.item3_title": "ChatMindAI - AI Chatbot using Microsoft Service and .Net",
@@ -97,7 +100,11 @@ export const ui = {
     "app.components.footer.item3": "Services",
     "app.components.footer.item4": "Contact",
     "app.components.nav.appNavFlagDropdown_enUK": "English",
-    "app.components.nav.appNavFlagDropdown_esCO": "Spanish"
+    "app.components.nav.appNavFlagDropdown_esCO": "Spanish",
+    "app.pages.legal.privacy": "Privacy Policy",
+    "app.pages.legal.terms": "Terms of Use",
+    "app.pages.legal.cookies": "Cookie Policy",
+    "app.pages.legal.back_to_home": "Back to Home"
   },
   'es-CO': {
     "app.components.header.title1": "!Hola!, Soy",
@@ -109,12 +116,14 @@ export const ui = {
     "app.components.header.clients_value": "4+ en todo el mundo",
     "app.components.header.projects": "Proyectos",
     "app.components.header.projects_value": "15+ Completados",
-    "app.components.header.paragraph": "Me especializo en crear soluciones web modernas, atractivas y funcionales. Te invito a explorar mi portafolio completo. Mi objetivo es superar tus expectativas y brindar una experiencia de usuario excepcional. ¡Espero trabajar contigo en tu próximo proyecto en línea!",
+    "app.components.header.paragraph": "Construyo productos digitales escalables, experiencias excepcionales y soluciones con impacto real. ¡Espero trabajar contigo en tu próximo proyecto en línea!",
     "app.components.header.scroll": "Desplazar hacia abajo",
     "app.components.header.cta.button1": "Descargar CV",
     "app.components.header.cta.button2": "Contáctame",
+    "app.components.header.badge": "Disponible para nuevas oportunidades",
     "app.components.experience.title1": "¿Qué habilidades tengo?",
     "app.components.experience.title2": "Mi Experiencia",
+    "app.components.experience.paragraph": "Desarrollador full-stack con más de 5 años de experiencia en el desarrollo de aplicaciones web escalables y soluciones basadas en inteligencia artificial. Combino un código limpio con un enfoque creativo a la hora de resolver problemas para ofrecer resultados excepcionales.",
     "app.components.experience.h2_about": "Acerca de <i>mí</i>",
     "app.components.experience.h2_expertise": "Mi <i>experiencia</i>",
     "app.components.experience.subtitle1": "Desarrollo Frontend",
@@ -179,6 +188,7 @@ export const ui = {
     "app.components.portfolio.item1_title": "Pronunza - Plataforma de Aprendizaje de Idiomas",
     "app.components.portfolio.item1_category": "Aplicación Web",
     "app.components.portfolio.cta": "Ver Caso de Estudio",
+    "app.components.portfolio.cta_pending": "Caso de Estudio en Desarrollo",
     "app.components.portfolio.item2_title": "WanderStay - Plataforma de Reserva de Alojamientos",
     "app.components.portfolio.item2_category": "Frontend y Diseño UI",
     "app.components.portfolio.item3_title": "ChatMindAI - Chatbot con IA usando Servicios de Microsoft y .Net",
@@ -190,7 +200,11 @@ export const ui = {
     "app.components.footer.item3": "Servicios",
     "app.components.footer.item4": "Contáctame",
     "app.components.nav.appNavFlagDropdown_enUK": "Inglés",
-    "app.components.nav.appNavFlagDropdown_esCO": "Español"
+    "app.components.nav.appNavFlagDropdown_esCO": "Español",
+    "app.pages.legal.privacy": "Política de Privacidad",
+    "app.pages.legal.terms": "Términos de Uso",
+    "app.pages.legal.cookies": "Política de Cookies",
+    "app.pages.legal.back_to_home": "Volver al Inicio"
   }
 } as const;
 

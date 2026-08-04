@@ -13,10 +13,16 @@ const t = useTranslations(lang);
     </div>
     
     <ul class="footer__links">
-        <li><a href="#">{t("app.components.footer.item1")}</a></li>
-        <li><a href="#experience">{t("app.components.footer.item2")}</a></li>
-        <li><a href="#services">{t("app.components.footer.item3")}</a></li>
-        <li><a href="#contact">{t("app.components.footer.item4")}</a></li>
+        <li><a href={lang === 'es-CO' ? '/es-CO/' : '/'}>{t("app.components.footer.item1")}</a></li>
+        <li><a href={lang === 'es-CO' ? '/es-CO/#experience' : '/#experience'}>{t("app.components.footer.item2")}</a></li>
+        <li><a href={lang === 'es-CO' ? '/es-CO/#services' : '/#services'}>{t("app.components.footer.item3")}</a></li>
+        <li><a href={lang === 'es-CO' ? '/es-CO/#contact' : '/#contact'}>{t("app.components.footer.item4")}</a></li>
+    </ul>
+
+    <ul class="footer__links footer__legal-links">
+        <li><a href={lang === 'es-CO' ? '/es-CO/privacy' : '/privacy'}>{t("app.pages.legal.privacy")}</a></li>
+        <li><a href={lang === 'es-CO' ? '/es-CO/terms' : '/terms'}>{t("app.pages.legal.terms")}</a></li>
+        <li><a href={lang === 'es-CO' ? '/es-CO/cookies' : '/cookies'}>{t("app.pages.legal.cookies")}</a></li>
     </ul>
   </div>
 </footer>
@@ -26,6 +32,12 @@ const t = useTranslations(lang);
     background-color: var(--color-bg);
     padding: 3rem 0;
     border-top: 1px solid var(--color-border);
+  }
+
+  @media screen and (min-width: 1025px) {
+    .footer {
+      padding-bottom: 7rem;
+    }
   }
 
   .footer__container {
@@ -59,6 +71,17 @@ const t = useTranslations(lang);
   .footer__links {
     display: flex;
     gap: 2rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .footer__legal-links {
+    gap: 1.5rem;
+  }
+
+  .footer__legal-links a {
+    font-size: 0.8rem;
+    opacity: 0.8;
   }
 
   .footer__links a {

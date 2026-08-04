@@ -5,17 +5,23 @@ interface Props {
 }
 
 const { t, lang } = Astro.props;
-const cvFile = lang === 'es-CO' ? '/assets/cv-es.pdf' : '/assets/cv-en.pdf';
+const cvFile =
+  lang === "es-CO" ? "/SaulMercado_CV.pdf" : "/SaulMercado_Resume.pdf";
 ---
-<div class='cta'> 
-  <a href={cvFile} download class='btn'>{t('app.components.header.cta.button1')}</a>
-  <a href="#contact" class='btn btn-primary'>{t('app.components.header.cta.button2')}</a>
+
+<div class="cta">
+  <a href={cvFile} download class="btn"
+    >{t("app.components.header.cta.button1")}</a
+  >
+  <a href="#contact" class="btn btn-primary"
+    >{t("app.components.header.cta.button2")}</a
+  >
 </div>
 
 <style>
-.cta {
+  .cta {
     display: flex;
     gap: 1.2rem;
     align-items: center;
-}
+  }
 </style>
