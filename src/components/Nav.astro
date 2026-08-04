@@ -12,7 +12,7 @@ const esUrl = '/es-CO';
 ---
 
 <div>
-  <!-- DESKTOP NAV (Hidden on Mobile) -->
+  {/* DESKTOP NAV (Hidden on Mobile) */}
   <nav id="navbar" class="desktop-nav">
     <a href="#" class="nav-link active" data-target="#">
       <Icon name="ant-design:home-outlined" />
@@ -44,12 +44,12 @@ const esUrl = '/es-CO';
   </nav>
 
 
-  <!-- MOBILE NAV TOGGLE -->
+  {/* MOBILE NAV TOGGLE */}
   <button id="mobileMenuToggle" class="mobile-menu-toggle" aria-label="Open menu">
     <Icon name="feather:menu" />
   </button>
 
-  <!-- MOBILE FULLSCREEN MENU -->
+  {/* MOBILE FULLSCREEN MENU */}
   <div id="mobileMenu" class="mobile-menu-overlay">
     <div class="mobile-menu-header">
       <button id="mobileMenuClose" class="mobile-menu-close" aria-label="Close menu">
@@ -77,7 +77,7 @@ const esUrl = '/es-CO';
         <span class="mobile-nav-sub mobile-theme-status">Current: Light</span>
       </button>
       
-      <!-- Language Toggle for Mobile -->
+      {/* Language Toggle for Mobile */}
       <div class="mobile-lang-options">
         <a href={enUrl} class={`mobile-lang-btn ${lang === 'en-US' ? 'active' : ''}`}>
           <Icon name="circle-flags:us" class="flag-icon" /> EN
